@@ -85,8 +85,7 @@ class AnimItem(baseitem.BaseItem):
                 "type": "bool",
                 "inline": True,
                 "default": False,
-                "persistent": True,
-                "label": {"name": ""}
+                "persistent": True
             },
             {
                 "name": "currentTime",
@@ -94,8 +93,7 @@ class AnimItem(baseitem.BaseItem):
                 "type": "bool",
                 "inline": True,
                 "default": True,
-                "persistent": True,
-                "label": {"name": ""}
+                "persistent": True
             },
             {
                 "name": "sourceTime",

@@ -74,6 +74,8 @@ class TestTranslation(unittest.TestCase):
             item.transferObject().description.return_value = "Save"
             form = self.form(item.loadSchema())
         self.assertEqual(form.value("comment"), "Save")
+        self.assertEqual(form.widget("connect").widget().text(), "连接")
+        self.assertEqual(form.widget("currentTime").widget().text(), "从当前帧开始")
         form.setValue("option", "merge")
         self.assertEqual(form.value("option"), "merge")
         self.assertEqual(form.widget("option").widget().currentText(), "合并")
