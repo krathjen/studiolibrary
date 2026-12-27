@@ -15,6 +15,7 @@ import logging
 import functools
 import collections
 
+from studiolibrary.i18n import tr
 from studiovendor import six
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
@@ -212,7 +213,7 @@ class SidebarWidget(QtWidgets.QWidget):
         vlayout.addLayout(hlayout)
 
         titleButton = QtWidgets.QPushButton(self)
-        titleButton.setText("Folders")
+        titleButton.setText(tr("sidebar.folders", "Folders"))
         titleButton.setObjectName("titleButton")
         titleWidget.ui.titleButton = titleButton
 
@@ -304,7 +305,7 @@ class SidebarWidget(QtWidgets.QWidget):
     def showSettingsMenu(self):
         """Create and show a new settings menu instance."""
 
-        menu = studioqt.Menu(self)
+        menu = studiolibrary.widgets.LibraryMenu(self)
 
         self.settingsMenuRequested.emit(menu)
 
@@ -322,21 +323,21 @@ class SidebarWidget(QtWidgets.QWidget):
 
         :rtype: QMenu
         """
-        action = menu.addAction("Show Filter")
+        action = menu.addAction(tr("sidebar.filter", "Show Filter"))
         action.setCheckable(True)
         action.setChecked(self.isFilterVisible())
 
         callback = functools.partial(self._filterVisibleTrigger, not self.isFilterVisible())
         action.triggered.connect(callback)
 
-        action = menu.addAction("Show Icons")
+        action = menu.addAction(tr("sidebar.icons", "Show Icons"))
         action.setCheckable(True)
         action.setChecked(self.iconsVisible())
 
         callback = functools.partial(self.setIconsVisible, not self.iconsVisible())
         action.triggered.connect(callback)
 
-        action = menu.addAction("Show Root Folder")
+        action = menu.addAction(tr("sidebar.root", "Show Root Folder"))
         action.setCheckable(True)
         action.setChecked(self.isRootVisible())
 

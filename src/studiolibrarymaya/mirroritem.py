@@ -13,6 +13,7 @@
 import os
 import logging
 
+from studiolibrary.i18n import tr
 from studiolibrarymaya import baseitem
 
 try:
@@ -43,6 +44,10 @@ class MirrorItem(baseitem.BaseItem):
     TRANSFER_CLASS = mutils.MirrorTable
     TRANSFER_BASENAME = "mirrortable.json"
 
+    @classmethod
+    def displayName(cls):
+        return tr("item.mirrorTable", "Mirror Table")
+
     def __init__(self, *args, **kwargs):
         """
         :type args: list
@@ -62,19 +67,23 @@ class MirrorItem(baseitem.BaseItem):
 
         mt = self.transferObject()
 
-        schema.insert(2, {"name": "Left", "value": mt.leftSide()})
-        schema.insert(3, {"name": "Right", "value": mt.rightSide()})
+        schema.insert(2, {"name": "Left", "title": tr("mirror.left", "Left"), "value": mt.leftSide()})
+        schema.insert(3, {"name": "Right", "title": tr("mirror.right", "Right"), "value": mt.rightSide()})
 
         schema.extend([
             {
                 "name": "optionsGroup",
-                "title": "Options",
+                "title": tr("field.options", "Options"),
                 "type": "group",
                 "order": 2,
             },
             {
                 "name": "keysOption",
-                "title": "Keys",
+                "itemLabels": {
+                    "All Keys": tr("mirror.allKeys", "All Keys"),
+                    "Selected Range": tr("mirror.selectedRange", "Selected Range"),
+                },
+                "title": tr("mirror.keys", "Keys"),
                 "type": "radio",
                 "value": "Selected Range",
                 "items": ["All Keys", "Selected Range"],
@@ -82,6 +91,12 @@ class MirrorItem(baseitem.BaseItem):
             },
             {
                 "name": "option",
+                "title": tr("mirror.mode", "Option"),
+                "itemLabels": {
+                    "swap": tr("mirror.swap", "swap"),
+                    "left to right": tr("mirror.leftToRight", "left to right"),
+                    "right to left": tr("mirror.rightToLeft", "right to left"),
+                },
                 "type": "enum",
                 "default": "swap",
                 "items": ["swap", "left to right", "right to left"],
@@ -115,17 +130,20 @@ class MirrorItem(baseitem.BaseItem):
         return [
             {
                 "name": "folder",
+                "title": tr("item.folder", "Folder"),
                 "type": "path",
                 "layout": "vertical",
                 "visible": False,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "type": "string",
                 "layout": "vertical"
             },
             {
                 "name": "mirrorPlane",
+                "title": tr("mirror.plane", "Mirror Plane"),
                 "type": "buttonGroup",
                 "default": "YZ",
                 "layout": "vertical",
@@ -133,6 +151,7 @@ class MirrorItem(baseitem.BaseItem):
             },
             {
                 "name": "leftSide",
+                "title": tr("mirror.leftSide", "Left Side"),
                 "type": "string",
                 "layout": "vertical",
                 "menu": {
@@ -141,6 +160,7 @@ class MirrorItem(baseitem.BaseItem):
             },
             {
                 "name": "rightSide",
+                "title": tr("mirror.rightSide", "Right Side"),
                 "type": "string",
                 "layout": "vertical",
                 "menu": {
@@ -149,11 +169,13 @@ class MirrorItem(baseitem.BaseItem):
             },
             {
                 "name": "comment",
+                "title": tr("field.comment", "Comment"),
                 "type": "text",
                 "layout": "vertical"
             },
             {
                 "name": "objects",
+                "title": tr("field.objects", "Objects"),
                 "type": "objects",
                 "label": {
                     "visible": False

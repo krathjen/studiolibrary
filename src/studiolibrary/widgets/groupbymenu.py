@@ -12,6 +12,8 @@
 
 from functools import partial
 
+from studiolibrary.i18n import tr
+from studiolibrary.labels import columnTitle
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtWidgets
 
@@ -71,10 +73,10 @@ class GroupByMenu(QtWidgets.QMenu):
             currentField = ""
             currentOrder = ""
 
-        action = SeparatorAction("Group By", self)
+        action = SeparatorAction(tr("group.by", "Group By"), self)
         self.addAction(action)
 
-        action = self.addAction("None")
+        action = self.addAction(tr("group.none", "None"))
         action.setCheckable(True)
 
         if not currentField:
@@ -92,7 +94,7 @@ class GroupByMenu(QtWidgets.QMenu):
 
             name = field.get("name")
 
-            action = self.addAction(name.title())
+            action = self.addAction(columnTitle(name, title=True))
             action.setCheckable(True)
 
             if currentField == name:
@@ -103,17 +105,17 @@ class GroupByMenu(QtWidgets.QMenu):
             callback = partial(self.setGroupBy, name, currentOrder)
             action.triggered.connect(callback)
 
-        action = SeparatorAction("Group Order", self)
+        action = SeparatorAction(tr("group.order", "Group Order"), self)
         self.addAction(action)
 
-        action = self.addAction("Ascending")
+        action = self.addAction(tr("sort.ascending", "Ascending"))
         action.setCheckable(True)
         action.setChecked(currentOrder == "asc")
 
         callback = partial(self.setGroupBy, currentField, "asc")
         action.triggered.connect(callback)
 
-        action = self.addAction("Descending")
+        action = self.addAction(tr("sort.descending", "Descending"))
         action.setCheckable(True)
         action.setChecked(currentOrder == "dsc")
 

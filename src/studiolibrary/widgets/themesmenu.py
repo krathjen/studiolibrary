@@ -10,6 +10,7 @@
 # You should have received a copy of the GNU Lesser General Public
 # License along with this library. If not, see <http://www.gnu.org/licenses/>.
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -158,7 +159,7 @@ class ThemesMenu(QtWidgets.QMenu):
         :rtype: None 
         """
         # Create the menu actions for setting the accent color
-        action = SeparatorAction("Accent", self)
+        action = SeparatorAction(tr("theme.accent", "Accent"), self)
         self.addAction(action)
 
         themes = self._themes
@@ -172,7 +173,7 @@ class ThemesMenu(QtWidgets.QMenu):
                 self.addAction(action)
 
         if self.ENABLE_CUSTOM_ACTION:
-            action = QtWidgets.QAction("Custom", self)
+            action = QtWidgets.QAction(tr("theme.custom", "Custom"), self)
             action.triggered.connect(self.theme().browseAccentColor)
             color = self.theme().accentColor().toString()
             icon = studiolibrary.resource.icon(ThemesMenu.THEME_ICON, color=color)
@@ -180,7 +181,7 @@ class ThemesMenu(QtWidgets.QMenu):
             self.addAction(action)
 
         # Create the menu actions for setting the background color
-        action = SeparatorAction("Background", self)
+        action = SeparatorAction(tr("theme.background", "Background"), self)
         self.addAction(action)
 
         for theme in themes:
@@ -189,7 +190,7 @@ class ThemesMenu(QtWidgets.QMenu):
                 self.addAction(action)
 
         if self.ENABLE_CUSTOM_ACTION:
-            action = QtWidgets.QAction("Custom", self)
+            action = QtWidgets.QAction(tr("theme.custom", "Custom"), self)
             action.triggered.connect(self._theme.browseBackgroundColor)
             color = self._theme.backgroundColor().toString()
             icon = studiolibrary.resource.icon(ThemesMenu.THEME_ICON, color=color)

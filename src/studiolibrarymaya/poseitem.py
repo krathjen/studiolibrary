@@ -13,6 +13,7 @@
 import os
 import logging
 
+from studiolibrary.i18n import tr
 import studiolibrary
 
 from studiovendor.Qt import QtGui
@@ -108,7 +109,7 @@ class PoseLoadWidget(baseloadwidget.BaseLoadWidget):
             self.load(blend=self.ui.blendSlider.value(), refresh=False)
             self._options = {}
         except Exception as error:
-            self.item().showErrorDialog("Item Error", str(error))
+            self.item().showErrorDialog(tr("item.error", "Item Error"), str(error))
             raise
 
     def _blendEditChanged(self, *args):
@@ -117,7 +118,7 @@ class PoseLoadWidget(baseloadwidget.BaseLoadWidget):
             self._options = {}
             self.load(blend=int(self.ui.blendEdit.text()), clearSelection=False)
         except Exception as error:
-            self.item().showErrorDialog("Item Error", str(error))
+            self.item().showErrorDialog(tr("item.error", "Item Error"), str(error))
             raise
 
     def loadValidator(self, *args, **kwargs):
@@ -130,7 +131,7 @@ class PoseLoadWidget(baseloadwidget.BaseLoadWidget):
             self._options = {}
             self.load(clearCache=True,  clearSelection=False)
         except Exception as error:
-            self.item().showErrorDialog("Item Error", str(error))
+            self.item().showErrorDialog(tr("item.error", "Item Error"), str(error))
             raise
 
     def load(
@@ -179,7 +180,7 @@ class PoseLoadWidget(baseloadwidget.BaseLoadWidget):
             self.item().libraryWindow().itemsWidget().blockSignals(False)
 
             if batchMode:
-                self.item().libraryWindow().showToastMessage("Blend: {0}%".format(blend))
+                self.item().libraryWindow().showToastMessage(tr("pose.blend", "Blend: {value}%", value=blend))
 
         try:
             self._pose.load(
@@ -226,6 +227,10 @@ class PoseItem(baseitem.BaseItem):
     LOAD_WIDGET_CLASS = PoseLoadWidget
     TRANSFER_CLASS = mutils.Pose
     TRANSFER_BASENAME = "pose.json"
+
+    @classmethod
+    def displayName(cls):
+        return tr("item.pose", "Pose")
 
     def __init__(self, *args, **kwargs):
         """
@@ -279,12 +284,13 @@ class PoseItem(baseitem.BaseItem):
         schema = [
             {
                 "name": "optionsGroup",
-                "title": "Options",
+                "title": tr("field.options", "Options"),
                 "type": "group",
                 "order": 2,
             },
             {
                 "name": "key",
+                "title": tr("pose.key", "Key"),
                 "type": "bool",
                 "inline": True,
                 "default": False,
@@ -292,6 +298,7 @@ class PoseItem(baseitem.BaseItem):
             },
             {
                 "name": "mirror",
+                "title": tr("pose.mirror", "Mirror"),
                 "type": "bool",
                 "inline": True,
                 "default": False,
@@ -299,6 +306,7 @@ class PoseItem(baseitem.BaseItem):
             },
             {
                 "name": "additive",
+                "title": tr("pose.additive", "Additive"),
                 "type": "bool",
                 "inline": True,
                 "default": False,
@@ -306,7 +314,7 @@ class PoseItem(baseitem.BaseItem):
             },
             {
                 "name": "searchAndReplaceEnabled",
-                "title": "Search and Replace",
+                "title": tr("pose.searchAndReplace", "Search and Replace"),
                 "type": "bool",
                 "inline": True,
                 "default": False,
@@ -317,19 +325,19 @@ class PoseItem(baseitem.BaseItem):
                 "title": "",
                 "type": "stringDouble",
                 "default": ("", ""),
-                "placeholder": ("search", "replace"),
+                "placeholder": (tr("pose.search", "search"), tr("pose.replace", "replace")),
                 "persistent": True,
                 "actions": [
                     {
-                        "name": "Switch",
+                        "name": tr("pose.switch", "Switch"),
                         "callback": self.switchSearchAndReplace,
                     },
                     {
-                        "name": "Clear",
+                        "name": tr("pose.clear", "Clear"),
                         "callback": self.clearSearchAndReplace,
                     },
                     {
-                        "name": "From Mirror Table",
+                        "name": tr("pose.fromMirrorTable", "From Mirror Table"),
                         "enabled": bool(findMirrorTable(self.path())),
                         "callback": self.mirrorTableSearchAndReplace,
                     },
@@ -352,10 +360,10 @@ class PoseItem(baseitem.BaseItem):
         :rtype: list[dict]
         """
         # Mirror check box
-        mirrorTip = "Cannot find a mirror table!"
+        mirrorTip = tr("pose.noMirrorTable", "Cannot find a mirror table!")
         mirrorTable = findMirrorTable(self.path())
         if mirrorTable:
-            mirrorTip = "Using mirror table: %s" % mirrorTable.path()
+            mirrorTip = tr("pose.usingMirrorTable", "Using mirror table: {path}", path=mirrorTable.path())
 
         fields = [
             {

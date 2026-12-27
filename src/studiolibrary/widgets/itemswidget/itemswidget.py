@@ -13,6 +13,8 @@
 import logging
 import functools
 
+from studiolibrary.i18n import tr
+from studiolibrary.widgets.menubarwidget import setMenuTitle
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -537,37 +539,43 @@ class ItemsWidget(QtWidgets.QWidget):
 
     def createSettingsMenu(self):
 
-        menu = QtWidgets.QMenu("Item View", self)
+        menu = QtWidgets.QMenu(self)
+        setMenuTitle("view.title", "Item View", menu)
 
-        action = SeparatorAction("View Settings", menu)
+        action = SeparatorAction(tr("view.settings", "View Settings"), menu)
         menu.addAction(action)
 
-        action = SliderAction("Size", menu)
+        action = SliderAction(tr("view.size", "Size"), menu)
         action.slider().setMinimum(10)
         action.slider().setMaximum(200)
         action.slider().setValue(self.zoomAmount())
         action.slider().valueChanged.connect(self.setZoomAmount)
         menu.addAction(action)
 
-        action = SliderAction("Border", menu)
+        action = SliderAction(tr("view.border", "Border"), menu)
         action.slider().setMinimum(0)
         action.slider().setMaximum(20)
         action.slider().setValue(self.padding())
         action.slider().valueChanged.connect(self.setPadding)
         menu.addAction(action)
         #
-        action = SliderAction("Spacing", menu)
+        action = SliderAction(tr("view.spacing", "Spacing"), menu)
         action.slider().setMinimum(self.DEFAULT_MIN_SPACING)
         action.slider().setMaximum(self.DEFAULT_MAX_SPACING)
         action.slider().setValue(self.spacing())
         action.slider().valueChanged.connect(self.setSpacing)
         menu.addAction(action)
 
-        action = SeparatorAction("Label Options", menu)
+        action = SeparatorAction(tr("view.labels", "Label Options"), menu)
         menu.addAction(action)
 
+        labels = {
+            LabelDisplayOption.Hide: tr("view.hideLabel", "Hide Label"),
+            LabelDisplayOption.Under: tr("view.under", "Label Under Item"),
+            LabelDisplayOption.Over: tr("view.over", "Label Over Item"),
+        }
         for option in LabelDisplayOption.values():
-            action = QtWidgets.QAction(option.title(), menu)
+            action = QtWidgets.QAction(labels[option], menu)
             action.setCheckable(True)
             action.setChecked(option == self.labelDisplayOption())
             callback = functools.partial(self.setLabelDisplayOption, option)
@@ -593,7 +601,7 @@ class ItemsWidget(QtWidgets.QWidget):
                 logger.exception(error)
         else:
             action = QtWidgets.QAction(menu)
-            action.setText("No Item selected")
+            action.setText(tr("item.noSelection", "No Item selected"))
             action.setDisabled(True)
 
             menu.addAction(action)
@@ -772,7 +780,7 @@ class ItemsWidget(QtWidgets.QWidget):
             self._padding = value + 1
         self.repaint()
 
-        self.showToastMessage("Border: " + str(value))
+        self.showToastMessage(tr("view.borderToast", "Border: {value}", value=value))
 
     def spacing(self):
         """
@@ -792,7 +800,7 @@ class ItemsWidget(QtWidgets.QWidget):
         self._listView.setSpacing(spacing)
         self.scrollToSelectedItem()
 
-        self.showToastMessage("Spacing: " + str(spacing))
+        self.showToastMessage(tr("view.spacingToast", "Spacing: {value}", value=spacing))
 
     def itemSizeHint(self, index=None):
         """
@@ -1037,7 +1045,7 @@ class ItemsWidget(QtWidgets.QWidget):
         self._treeWidget.setColumnWidth(0, columnWidth)
         self.scrollToSelectedItem()
 
-        msg = "Size: {0}%".format(value)
+        msg = tr("view.sizeToast", "Size: {size}%", size=value)
         self.showToastMessage(msg)
 
     def wheelEvent(self, event):

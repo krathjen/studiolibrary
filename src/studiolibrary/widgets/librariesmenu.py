@@ -20,6 +20,7 @@ Example:
 """
 from functools import partial
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtWidgets
 
 import studiolibrary
@@ -30,7 +31,7 @@ class LibrariesMenu(QtWidgets.QMenu):
     def __init__(self, libraryWindow=None):
         super(LibrariesMenu, self).__init__(libraryWindow)
 
-        self.setTitle('Libraries')
+        studiolibrary.widgets.setMenuTitle("libraries.title", "Libraries", self)
 
         libraries = studiolibrary.readSettings()
         default = studiolibrary.defaultLibrary()
@@ -48,7 +49,7 @@ class LibrariesMenu(QtWidgets.QMenu):
 
             text = name
             if name == default and name.lower() != "default":
-                text = name + " (default)"
+                text = tr("libraries.default", "{name} (default)", name=name)
 
             action = QtWidgets.QAction(text, self)
             action.setEnabled(enabled)

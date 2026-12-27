@@ -20,7 +20,7 @@ from .toastwidget import ToastWidget
 from .searchwidget import SearchWidget
 from .statuswidget import StatusWidget
 from .previewwidget import PreviewWidget
-from .menubarwidget import MenuBarWidget
+from .menubarwidget import LibraryMenu, MenuBarWidget, menuAction, setMenuTitle
 from .sidebarwidget import SidebarWidget
 from .groupboxwidget import GroupBoxWidget
 from .placeholderwidget import PlaceholderWidget

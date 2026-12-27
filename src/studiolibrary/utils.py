@@ -48,6 +48,7 @@ try:
 except ImportError:
     from os import walk
 
+from studiolibrary.i18n import tr, trn
 import studiolibrary
 
 from studiovendor import six
@@ -1361,40 +1362,31 @@ def timeAgo(timeStamp):
 
     if dayDiff == 0:
         if secondsDiff < 10:
-            return "just now"
+            return tr("time.now", "just now")
         if secondsDiff < 60:
-            return "{:.0f} seconds ago".format(secondsDiff)
+            return tr("time.seconds", "{count:.0f} seconds ago", count=secondsDiff)
         if secondsDiff < 120:
-            return "a minute ago"
+            return tr("time.minute", "a minute ago")
         if secondsDiff < 3600:
-            return "{:.0f} minutes ago".format(secondsDiff / 60)
+            return tr("time.minutes", "{count:.0f} minutes ago", count=secondsDiff / 60)
         if secondsDiff < 7200:
-            return "an hour ago"
+            return tr("time.hour", "an hour ago")
         if secondsDiff < 86400:
-            return "{:.0f} hours ago".format(secondsDiff / 3600)
+            return tr("time.hours", "{count:.0f} hours ago", count=secondsDiff / 3600)
 
     if dayDiff == 1:
-        return "yesterday"
+        return tr("time.yesterday", "yesterday")
 
     if dayDiff < 7:
-        return "{:.0f} days ago".format(dayDiff)
+        return tr("time.days", "{count:.0f} days ago", count=dayDiff)
 
     if dayDiff < 31:
-        v = dayDiff / 7
-        if v == 1:
-            return "{:.0f} week ago".format(v)
-        return "{:.0f} weeks ago".format(dayDiff / 7)
+        return trn("time.weeks", int(round(dayDiff / 7.0)), "{count} week ago", "{count} weeks ago")
 
     if dayDiff < 365:
-        v = dayDiff / 30
-        if v == 1:
-            return "{:.0f} month ago".format(v)
-        return "{:.0f} months ago".format(v)
+        return trn("time.months", int(round(dayDiff / 30.0)), "{count} month ago", "{count} months ago")
 
-    v = dayDiff / 365
-    if v == 1:
-        return "{:.0f} year ago".format(v)
-    return "{:.0f} years ago".format(v)
+    return trn("time.years", int(round(dayDiff / 365.0)), "{count} year ago", "{count} years ago")
 
 
 def userUuid():

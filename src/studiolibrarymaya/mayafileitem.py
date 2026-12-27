@@ -18,6 +18,7 @@ import logging
 
 import maya.cmds
 
+from studiolibrary.i18n import tr
 from studiolibrarymaya import baseitem
 
 
@@ -30,6 +31,10 @@ class MayaFileItem(baseitem.BaseItem):
     TYPE = NAME
     EXTENSION = ".mayafile"
     ICON_PATH = os.path.join(os.path.dirname(__file__), "icons", "file.png")
+
+    @classmethod
+    def displayName(cls):
+        return tr("item.mayaFile", "Maya File")
 
     def transferPath(self):
         return self.path() + "/mayafile.ma"
@@ -70,17 +75,20 @@ class MayaFileItem(baseitem.BaseItem):
             # the BaseItem. How this is handled may change in the future.
             {
                 "name": "folder",
+                "title": tr("item.folder", "Folder"),
                 "type": "path",
                 "layout": "vertical",
                 "visible": False,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "type": "string",
                 "layout": "vertical"
             },
             {
                 "name": "objects",
+                "title": tr("field.objects", "Objects"),
                 "type": "objects",
                 "layout": "vertical"
             },

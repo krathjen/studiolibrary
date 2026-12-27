@@ -13,6 +13,7 @@
 import os
 from datetime import datetime
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -76,6 +77,10 @@ class FolderItem(studiolibrary.LibraryItem):
     ]
 
     _THUMBNAIL_ICON_CACHE = {}
+
+    @classmethod
+    def displayName(cls):
+        return tr("item.folder", "Folder")
 
     @classmethod
     def match(cls, path):
@@ -142,7 +147,7 @@ class FolderItem(studiolibrary.LibraryItem):
         """
         super(FolderItem, self).contextEditMenu(menu, items=items)
 
-        action = QtWidgets.QAction("Show in Preview", menu)
+        action = studiolibrary.widgets.menuAction("folder.showPreview", "Show in Preview", menu)
 
         action.triggered.connect(self._showPreviewFromMenu)
         menu.addAction(action)
@@ -284,7 +289,7 @@ class FolderItem(studiolibrary.LibraryItem):
         return [
             {
                 "name": "infoGroup",
-                "title": "Info",
+                "title": tr("field.info", "Info"),
                 "value": True,
                 "type": "group",
                 "persistent": True,
@@ -292,28 +297,33 @@ class FolderItem(studiolibrary.LibraryItem):
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "value": self.name()
             },
             {
                 "name": "path",
+                "title": tr("field.path", "Path"),
                 "value": self.path()
             },
             {
                 "name": "created",
+                "title": tr("field.created", "Created"),
                 "value":  created,
             },
             {
                 "name": "modified",
+                "title": tr("field.modified", "Modified"),
                 "value": modified,
             },
             {
                 "name": "optionsGroup",
-                "title": "Options",
+                "title": tr("field.options", "Options"),
                 "type": "group",
             },
 
             {
                 "name": "color",
+                "title": tr("folder.color", "Color"),
                 "type": "color",
                 "value": self.iconColor(),
                 "layout": "vertical",
@@ -323,6 +333,7 @@ class FolderItem(studiolibrary.LibraryItem):
 
             {
                 "name": "icon",
+                "title": tr("field.icon", "Icon"),
                 "type": "iconPicker",
                 "value": iconName,
                 "layout": "vertical",
@@ -342,11 +353,11 @@ class FolderItem(studiolibrary.LibraryItem):
 
         name, button = studiolibrary.widgets.MessageBox.input(
             libraryWindow,
-            "Create folder",
-            "Create a new folder with the name:",
+            tr("folder.create", "Create folder"),
+            tr("folder.createPrompt", "Create a new folder with the name:"),
             buttons=[
-                ("Create", QtWidgets.QDialogButtonBox.AcceptRole),
-                ("Cancel", QtWidgets.QDialogButtonBox.RejectRole)
+                (tr("common.create", "Create"), QtWidgets.QDialogButtonBox.AcceptRole, "Create"),
+                (tr("common.cancel", "Cancel"), QtWidgets.QDialogButtonBox.RejectRole, "Cancel")
             ]
         )
 

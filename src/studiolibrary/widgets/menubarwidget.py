@@ -12,6 +12,7 @@
 
 import logging
 
+from studiolibrary.i18n import tr
 from studiovendor import six
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
@@ -22,6 +23,36 @@ import studiolibrary
 
 
 logger = logging.getLogger(__name__)
+
+
+def menuAction(key, source, parent):
+    """Create a command that can still be found by its English name."""
+    action = QtWidgets.QAction(tr(key, source), parent)
+    action.setObjectName(key)
+    action.setProperty("sourceText", source)
+    return action
+
+
+def setMenuTitle(key, source, menu):
+    menu.setTitle(tr(key, source))
+    menu.menuAction().setObjectName(key)
+    menu.menuAction().setProperty("sourceText", source)
+
+
+class LibraryMenu(studioqt.Menu):
+    """Allow extensions to insert actions using their original English labels."""
+
+    def findAction(self, text):
+        for action in self.actions():
+            source = action.property("sourceText")
+            if action.objectName() == text or (source and source.lower() == text.lower()):
+                return action
+        return super(LibraryMenu, self).findAction(text)
+
+    def addCommand(self, key, source):
+        action = menuAction(key, source, self)
+        self.addAction(action)
+        return action
 
 
 class MenuBarWidget(QtWidgets.QToolBar):
@@ -194,10 +225,12 @@ class MenuBarWidget(QtWidgets.QToolBar):
 
         :rtype: QtWidgets.QAction or None
         """
-        for child in self.children():
-            if isinstance(child, QtWidgets.QAction):
-                if child.text() == text:
-                    return child
+        for action in self.actions():
+            if action.objectName() == text:
+                return action
+        for action in self.actions():
+            if action.text() == text:
+                return action
 
     def findToolButton(self, text):
         """
@@ -205,10 +238,9 @@ class MenuBarWidget(QtWidgets.QToolBar):
 
         :rtype: QtWidgets.QToolButton or None
         """
-        for child in self.children():
-            if isinstance(child, QtWidgets.QAction):
-                if child.text() == text:
-                    return self.widgetForAction(child)
+        action = self.findAction(text)
+        if action is not None:
+            return self.widgetForAction(action)
 
     def insertAction(self, before, action):
         """

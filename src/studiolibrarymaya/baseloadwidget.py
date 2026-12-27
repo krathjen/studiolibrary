@@ -13,6 +13,7 @@
 import os
 import logging
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -44,9 +45,9 @@ class BaseLoadWidget(QtWidgets.QWidget):
         QtWidgets.QWidget.__init__(self, parent)
 
         self.setObjectName("studioLibraryBaseLoadWidget")
-        self.setWindowTitle("Load Item")
 
         self.loadUi()
+        self.setWindowTitle(tr("item.loadTitle", "Load Item"))
 
         self._item = item
         self._scriptJob = None
@@ -58,7 +59,7 @@ class BaseLoadWidget(QtWidgets.QWidget):
         self.ui.titleFrame.layout().addWidget(widget)
 
         # Create the icon group box
-        groupBox = studiolibrary.widgets.GroupBoxWidget("Icon", self.ui.iconFrame)
+        groupBox = studiolibrary.widgets.GroupBoxWidget(tr("field.icon", "Icon"), self.ui.iconFrame)
         groupBox.setObjectName("iconGroupBoxWidget")
         groupBox.setPersistent(True)
         self.ui.iconTitleFrame.layout().addWidget(groupBox)
@@ -92,6 +93,7 @@ class BaseLoadWidget(QtWidgets.QWidget):
         self.updateThumbnailSize()
 
         self._item.loadValueChanged.connect(self._itemValueChanged)
+        self.ui.acceptButton.setText(tr("common.apply", "Apply"))
         self.ui.acceptButton.clicked.connect(self.accept)
         self.ui.selectionSetButton.clicked.connect(self.showSelectionSetsMenu)
 
@@ -123,7 +125,7 @@ class BaseLoadWidget(QtWidgets.QWidget):
         vlayout.addLayout(hlayout)
 
         titleButton = QtWidgets.QLabel(self)
-        titleButton.setText(self.item().NAME)
+        titleButton.setText(self.item().displayName())
         titleButton.setObjectName("titleButton")
         titleWidget.ui.titleButton = titleButton
 

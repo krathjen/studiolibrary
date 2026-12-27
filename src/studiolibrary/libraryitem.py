@@ -15,6 +15,7 @@ import shutil
 import logging
 from functools import partial
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -120,6 +121,10 @@ class LibraryItem(studiolibrary.widgets.Item):
         return itemData
 
     @classmethod
+    def displayName(cls):
+        return cls.NAME
+
+    @classmethod
     def createAction(cls, menu, libraryWindow):
         """
         Return the action to be displayed when the user 
@@ -134,7 +139,7 @@ class LibraryItem(studiolibrary.widgets.Item):
             icon = QtGui.QIcon(cls.ICON_PATH)
             callback = partial(cls.showSaveWidget, libraryWindow)
 
-            action = QtWidgets.QAction(icon, cls.NAME, menu)
+            action = QtWidgets.QAction(icon, cls.displayName(), menu)
             action.triggered.connect(callback)
 
             return action
@@ -415,34 +420,34 @@ class LibraryItem(studiolibrary.widgets.Item):
         icon = studiolibrary.resource.icon("blank")
         enabled = not self.isVersionPath()
 
-        action = QtWidgets.QAction("Rename", menu)
+        action = studiolibrary.widgets.menuAction("item.rename", "Rename", menu)
         action.setEnabled(enabled)
         action.setIcon(icon)
         action.triggered.connect(self.showRenameDialog)
         menu.addAction(action)
 
-        action = QtWidgets.QAction("Move to", menu)
+        action = studiolibrary.widgets.menuAction("item.moveTo", "Move to", menu)
         action.setEnabled(enabled)
         action.triggered.connect(self.showMoveDialog)
         menu.addAction(action)
 
-        action = QtWidgets.QAction("Copy Path", menu)
+        action = studiolibrary.widgets.menuAction("item.copyPath", "Copy Path", menu)
         action.triggered.connect(self.copyPathToClipboard)
         action.setEnabled(enabled)
         menu.addAction(action)
 
         if self.libraryWindow():
-            action = QtWidgets.QAction("Select Folder", menu)
+            action = studiolibrary.widgets.menuAction("item.selectFolder", "Select Folder", menu)
             action.triggered.connect(self.selectFolder)
             menu.addAction(action)
 
-        action = QtWidgets.QAction("Show in Folder", menu)
+        action = studiolibrary.widgets.menuAction("item.showFolder", "Show in Folder", menu)
         action.triggered.connect(self.showInFolder)
         menu.addAction(action)
 
         if self.isDeletable():
             menu.addSeparator()
-            action = QtWidgets.QAction("Delete", menu)
+            action = studiolibrary.widgets.menuAction("item.delete", "Delete", menu)
             action.setEnabled(enabled)
             action.triggered.connect(self.showDeleteDialog)
             menu.addAction(action)
@@ -458,7 +463,7 @@ class LibraryItem(studiolibrary.widgets.Item):
         if not self.isReadOnly():
             enabled = not self.isVersionPath()
             menu.addSeparator()
-            action = QtWidgets.QAction("Overwrite", menu)
+            action = studiolibrary.widgets.menuAction("item.overwrite", "Overwrite", menu)
             action.setEnabled(enabled)
             action.triggered.connect(self.overwrite)
             menu.addAction(action)
@@ -671,8 +676,8 @@ class LibraryItem(studiolibrary.widgets.Item):
         if os.path.exists(dst):
             vpath = studiolibrary.latestVersionPath(self.path())
             if studiolibrary.isVersionPath(vpath):
-                raise NameError("Already Exists! You can only save items that were "
-                                "created using Studio Library version 2!")
+                raise NameError(tr("item.legacySave",
+                                   "You can only save items that were created using Studio Library version 2!"))
             elif self._ignoreExistsDialog:
                 self._moveToTrash()
             else:
@@ -785,8 +790,8 @@ class LibraryItem(studiolibrary.widgets.Item):
         :type parent: QtWidgets.QWidget
         """
         if self.isVersionPath():
-            raise NameError("You can only rename items that were "
-                            "created using Studio Library version 2!")
+            raise NameError(tr("item.legacyRename",
+                                   "You can only rename items that were created using Studio Library version 2!"))
 
         select = False
 
@@ -796,12 +801,12 @@ class LibraryItem(studiolibrary.widgets.Item):
 
         name, button = studiolibrary.widgets.MessageBox.input(
             parent,
-            "Rename item",
-            "Rename the current item to:",
+            tr("item.renameTitle", "Rename item"),
+            tr("item.renamePrompt", "Rename the current item to:"),
             inputText=self.name(),
             buttons=[
-                ("Rename", QtWidgets.QDialogButtonBox.AcceptRole),
-                ("Cancel", QtWidgets.QDialogButtonBox.RejectRole)
+                (tr("item.rename", "Rename"), QtWidgets.QDialogButtonBox.AcceptRole, "Rename"),
+                (tr("common.cancel", "Cancel"), QtWidgets.QDialogButtonBox.RejectRole, "Cancel")
             ]
         )
 
@@ -813,7 +818,7 @@ class LibraryItem(studiolibrary.widgets.Item):
                     self.libraryWindow().selectFolderPath(self.path())
 
             except Exception as error:
-                self.showExceptionDialog("Rename Error", error)
+                self.showExceptionDialog(tr("item.renameError", "Rename Error"), error)
                 raise
 
         return button
@@ -825,10 +830,10 @@ class LibraryItem(studiolibrary.widgets.Item):
         :type parent: QtWidgets.QWidget
         """
         if self.isVersionPath():
-            raise NameError("You can only move items that were "
-                            "created using Studio Library version 2!")
+            raise NameError(tr("item.legacyMove",
+                                   "You can only move items that were created using Studio Library version 2!"))
 
-        title = "Move To..."
+        title = tr("item.moveTitle", "Move To...")
         path = os.path.dirname(os.path.dirname(self.path()))
 
         dst = QtWidgets.QFileDialog.getExistingDirectory(None, title, path)
@@ -838,7 +843,7 @@ class LibraryItem(studiolibrary.widgets.Item):
             try:
                 self.move(dst)
             except Exception as error:
-                self.showExceptionDialog("Move Error", error)
+                self.showExceptionDialog(tr("item.moveError", "Move Error"), error)
                 raise
 
     def showDeleteDialog(self):
@@ -848,18 +853,18 @@ class LibraryItem(studiolibrary.widgets.Item):
         :rtype: None
         """
         if self.isVersionPath():
-            raise NameError("You can only delete items that were "
-                            "created using Studio Library version 2!")
+            raise NameError(tr("item.legacyDelete",
+                                   "You can only delete items that were created using Studio Library version 2!"))
 
-        text = 'Are you sure you want to delete this item?'
+        text = tr("item.deletePrompt", "Are you sure you want to delete this item?")
 
-        button = self.showQuestionDialog("Delete Item", text)
+        button = self.showQuestionDialog(tr("item.deleteTitle", "Delete Item"), text)
 
         if button == QtWidgets.QDialogButtonBox.Yes:
             try:
                 self.delete()
             except Exception as error:
-                self.showExceptionDialog("Delete Error", error)
+                self.showExceptionDialog(tr("item.deleteError", "Delete Error"), error)
                 raise
 
     def showAlreadyExistsDialog(self):
@@ -869,15 +874,18 @@ class LibraryItem(studiolibrary.widgets.Item):
         :rtype: None
         """
         if self.isVersionPath():
-            raise NameError("You can only override items that were "
-                            "created using Studio Library version 2!")
+            raise NameError(tr("item.legacyOverride",
+                                   "You can only override items that were created using Studio Library version 2!"))
 
         if not self.libraryWindow():
-            raise ItemSaveError("Item already exists!")
+            raise ItemSaveError(tr("item.existsError", "Item already exists!"))
 
-        title = "Item already exists"
-        text = 'Would you like to move the existing item "{}" to the trash?'
-        text = text.format(os.path.basename(self.path()))
+        title = tr("item.exists", "Item already exists")
+        text = tr(
+            "trash.existing",
+            "Would you like to move the existing item \"{name}\" to the trash?",
+            name=os.path.basename(self.path()),
+        )
 
         buttons = [
             QtWidgets.QDialogButtonBox.Yes,
@@ -893,7 +901,7 @@ class LibraryItem(studiolibrary.widgets.Item):
         if button == QtWidgets.QDialogButtonBox.Yes:
             self._moveToTrash()
         else:
-            raise ItemSaveError("You cannot save over an existing item.")
+            raise ItemSaveError(tr("item.overwriteError", "You cannot save over an existing item."))
 
         return button
 

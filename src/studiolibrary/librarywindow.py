@@ -18,6 +18,8 @@ import logging
 import webbrowser
 from functools import partial
 
+from studiolibrary import i18n
+from studiolibrary.i18n import tr, trn
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -270,7 +272,7 @@ class LibraryWindow(QtWidgets.QWidget):
         self._itemsWidget.installEventFilter(self)
         self._itemsWidget.keyPressed.connect(self._keyPressed)
 
-        tip = "Search all current items."
+        tip = tr("search.tip", "Search all current items.")
         self._searchWidget = self.SEARCH_WIDGET_CLASS(self)
         self._searchWidget.setToolTip(tip)
         self._searchWidget.setStatusTip(tip)
@@ -281,7 +283,7 @@ class LibraryWindow(QtWidgets.QWidget):
         # Add the update available button to the status widget
         self._updateAvailableButton = QtWidgets.QPushButton(self._statusWidget)
         self._updateAvailableButton.setObjectName("updateAvailableButton")
-        self._updateAvailableButton.setText("Update Available")
+        self._updateAvailableButton.setText(tr("toolbar.update", "Update Available"))
         self._updateAvailableButton.setCursor(QtCore.Qt.PointingHandCursor)
         self._updateAvailableButton.hide()
         self._updateAvailableButton.clicked.connect(self.openReleasesUrl)
@@ -306,36 +308,48 @@ class LibraryWindow(QtWidgets.QWidget):
 
         name = "New Item"
         icon = studiolibrary.resource.icon("plus")
-        tip = "Add a new item to the selected folder"
-        self.addMenuBarAction(name, icon, tip, callback=self.showNewMenu)
+        tip = tr("toolbar.newTip", "Add a new item to the selected folder")
+        self.addMenuBarAction(name, icon, tip, callback=self.showNewMenu,
+                              label=tr("toolbar.newItem", "New Item"))
         self._menuBarWidget.addWidget(self._searchWidget)
 
         name = "Filters"
         icon = studiolibrary.resource.icon("filter")
-        tip = "Filter the current results by type.\n" \
-              "CTRL + Click will hide the others and show the selected one."
-        action = self.addMenuBarAction(name, icon, tip, callback=self.showFilterByMenu)
+        tip = tr(
+            "toolbar.filterTip",
+            "Filter the current results by type.\nCTRL + Click will hide the "
+            "others and show the selected one.",
+        )
+        self.addMenuBarAction(name, icon, tip, callback=self.showFilterByMenu,
+                              label=tr("toolbar.filters", "Filters"))
 
         name = "Item View"
         icon = studiolibrary.resource.icon("sliders")
-        tip = "Change the style of the item view"
-        self.addMenuBarAction(name, icon, tip, callback=self.showItemViewMenu)
+        tip = tr("toolbar.viewTip", "Change the style of the item view")
+        self.addMenuBarAction(name, icon, tip, callback=self.showItemViewMenu,
+                              label=tr("view.title", "Item View"))
 
         name = "View"
         icon = studiolibrary.resource.icon("columns-3")
-        tip = "Choose to show/hide both the preview and navigation pane.\n" \
-              "CTRL + Click will hide the menu bar as well."
-        self.addMenuBarAction(name, icon, tip, callback=self.toggleView)
+        tip = tr(
+            "toolbar.visibilityTip",
+            "Choose to show/hide both the preview and navigation pane.\nCTRL + "
+            "Click will hide the menu bar as well.",
+        )
+        self.addMenuBarAction(name, icon, tip, callback=self.toggleView,
+                              label=tr("toolbar.view", "View"))
 
         name = "Sync items"
         icon = studiolibrary.resource.icon("arrows-rotate")
-        tip = "Sync with the filesystem"
-        self.addMenuBarAction(name, icon, tip, callback=self.sync)
+        tip = tr("toolbar.syncTip", "Sync with the filesystem")
+        self.addMenuBarAction(name, icon, tip, callback=self.sync,
+                              label=tr("toolbar.sync", "Sync items"))
 
         name = "Settings"
         icon = studiolibrary.resource.icon("bars")
-        tip = "Settings menu"
-        self.addMenuBarAction(name, icon, tip, callback=self.showSettingsMenu)
+        tip = tr("toolbar.settingsTip", "Settings menu")
+        self.addMenuBarAction(name, icon, tip, callback=self.showSettingsMenu,
+                              label=tr("settings.title", "Settings"))
 
         # -------------------------------------------------------------------
         # Setup Layout
@@ -433,7 +447,7 @@ class LibraryWindow(QtWidgets.QWidget):
         # Adding a blank icon fixes the text alignment issue when using Qt 5.12.+
         icon = studiolibrary.resource.icon("blank")
 
-        action = QtWidgets.QAction("Change Path", menu)
+        action = studiolibrary.widgets.menuAction("library.changePath", "Change Path", menu)
         action.triggered.connect(self.showChangePathDialog)
         action.setIcon(icon)
 
@@ -478,7 +492,7 @@ class LibraryWindow(QtWidgets.QWidget):
                 self.showMoveItemsDialog(items, dst=path)
 
             elif not self.isCustomOrderEnabled():
-                msg = 'Please sort by "Custom Order" to reorder items!'
+                msg = tr("view.sortFirst", "Please sort by \"Custom Order\" to reorder items!")
                 self.showInfoMessage(msg)
 
     def _folderSelectionChanged(self):
@@ -616,12 +630,14 @@ class LibraryWindow(QtWidgets.QWidget):
         """
         path = self.path()
 
-        title = "Path Error"
+        title = tr("library.pathError", "Path Error")
 
-        text = 'The current root path does not exist "{path}". ' \
-               'Please select a new root path to continue.'
-
-        text = text.format(path=path)
+        text = tr(
+            "library.missingRoot",
+            "The current root path does not exist \"{path}\". Please select a new "
+            "root path to continue.",
+            path=path,
+        )
 
         dialog = studiolibrary.widgets.createMessageBox(self, title, text)
 
@@ -637,13 +653,13 @@ class LibraryWindow(QtWidgets.QWidget):
 
         :rtype: None
         """
-        name = self.name()
-
-        title = "Welcome"
-        title = title.format(studiolibrary.version(), name)
-        text = "Before you get started please choose a folder " \
-               "location for storing the data. A network folder is " \
-               "recommended for sharing within a studio."
+        title = tr("library.welcome", "Welcome")
+        text = tr(
+            "library.welcomeText",
+            "Before you get started please choose a folder location for storing "
+            "the data. A network folder is recommended for sharing within a "
+            "studio.",
+        )
 
         dialog = studiolibrary.widgets.createMessageBox(self, title, text)
         dialog.show()
@@ -676,7 +692,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
         path = QtWidgets.QFileDialog.getExistingDirectory(
             None,
-            "Choose a root folder location",
+            tr("library.chooseRoot", "Choose a root folder location"),
             path
         )
 
@@ -715,8 +731,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
             elapsedTime = time.time() - elapsedTime
 
-            msg = "Synced items in {0:.3f} seconds."
-            msg = msg.format(elapsedTime)
+            msg = tr("sync.finished", "Synced items in {seconds:.3f} seconds.", seconds=elapsedTime)
 
             self.statusWidget().showInfoMessage(msg)
             self.setProgressBarValue("Done")
@@ -738,7 +753,13 @@ class LibraryWindow(QtWidgets.QWidget):
             value = 100
 
         progressBar.setValue(value)
-        progressBar.setText(label)
+        labels = {
+            "Syncing": tr("sync.start", "Syncing"),
+            "Done": tr("sync.done", "Done"),
+            "Post Callbacks": tr("sync.callbacks", "Post Callbacks"),
+            "Saving Cache": tr("sync.cache", "Saving Cache"),
+        }
+        progressBar.setText(labels.get(label, label))
 
     def refresh(self):
         """
@@ -992,7 +1013,7 @@ class LibraryWindow(QtWidgets.QWidget):
     # Support for custom context menus
     # -----------------------------------------------------------------
 
-    def addMenuBarAction(self, name, icon, tip, callback=None):
+    def addMenuBarAction(self, name, icon, tip, callback=None, label=None):
         """
         Add a button/action to menu bar widget.
 
@@ -1007,7 +1028,8 @@ class LibraryWindow(QtWidgets.QWidget):
         def _callback():
             callback()
 
-        action = self.menuBarWidget().addAction(name)
+        action = self.menuBarWidget().addAction(label or name)
+        action.setObjectName(name)
 
         if icon:
             action.setIcon(icon)
@@ -1075,7 +1097,7 @@ class LibraryWindow(QtWidgets.QWidget):
         icon = studiolibrary.resource.icon("add", color=color)
         menu = QtWidgets.QMenu(self)
         menu.setIcon(icon)
-        menu.setTitle("New")
+        studiolibrary.widgets.setMenuTitle("toolbar.new", "New", menu)
 
         def _sortKey(item):
             return item.MENU_ORDER
@@ -1114,7 +1136,7 @@ class LibraryWindow(QtWidgets.QWidget):
                 {
                     "name": "path",
                     "value": path,
-                    "error": "Path does not exists!"
+                    "error": tr("validation.path", "Path does not exist!")
                 }
             )
 
@@ -1137,7 +1159,16 @@ class LibraryWindow(QtWidgets.QWidget):
         if path and path != self.path():
             self.setPath(path)
 
+        choice = kwargs.get("language")
+        changed = choice is not None and choice != i18n.preference()
+        if changed:
+            i18n.setPreference(choice)
         self.saveSettings()
+        if changed:
+            self.showToastMessage(tr(
+                "settings.languageSaved",
+                "Language saved. Reload Studio Library to apply.",
+            ), duration=5000)
 
     def showSettingDialog(self):
         """Show the settings dialog."""
@@ -1145,14 +1176,30 @@ class LibraryWindow(QtWidgets.QWidget):
         backgroundColor = self.theme().backgroundColor().toString()
 
         form = {
-            "title": "Settings",
-            "description": "Your local settings",
+            "title": tr("settings.title", "Settings"),
+            "description": tr("settings.description", "Your local settings"),
             "layout": "vertical",
             "schema": [
-                # {"name": "name", "type": "string", "default": self.name()},
-                {"name": "path", "type": "path", "value": self.path()},
+                {
+                    "name": "language",
+                    "type": "enum",
+                    "title": tr("settings.language", "Language"),
+                    "toolTip": tr(
+                        "settings.languageTip",
+                        "Applies after reloading Studio Library or restarting Maya.",
+                    ),
+                    "value": i18n.preference(),
+                    "items": list(i18n.CHOICES),
+                    "itemLabels": {
+                        "auto": tr("settings.auto", "Automatic (system)"),
+                        "en": "English",
+                        "zh_CN": u"\u7b80\u4f53\u4e2d\u6587",
+                    },
+                },
+                {"name": "path", "title": tr("field.path", "Path"), "type": "path", "value": self.path()},
                 {
                     "name": "accentColor",
+                    "title": tr("settings.accentColor", "Accent Color"),
                     "type": "color",
                     "value": accentColor,
                     "colors": [
@@ -1171,6 +1218,7 @@ class LibraryWindow(QtWidgets.QWidget):
                 },
                 {
                     "name": "backgroundColor",
+                    "title": tr("settings.backgroundColor", "Background Color"),
                     "type": "color",
                     "value": backgroundColor,
                     "colors": [
@@ -1196,7 +1244,11 @@ class LibraryWindow(QtWidgets.QWidget):
                 {
                     "name": "scaleFactor",
                     "type": "buttonGroup",
-                    "title": "Scale Factor (DPI)",
+                    "itemLabels": {
+                        "Small": tr("settings.small", "Small"),
+                        "Large": tr("settings.large", "Large"),
+                    },
+                    "title": tr("settings.scale", "Scale Factor (DPI)"),
                     "value": value,
                     "items": [
                         "Small",
@@ -1207,7 +1259,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
         self._settingsWidget = studiolibrary.widgets.FormDialog(form=form)
         self._settingsWidget.setObjectName("settingsDialog")
-        self._settingsWidget.acceptButton().setText("Save")
+        self._settingsWidget.acceptButton().setText(tr("common.save", "Save"))
 
         self._lightbox = studiolibrary.widgets.Lightbox(self)
         self._lightbox.setWidget(self._settingsWidget)
@@ -1219,18 +1271,18 @@ class LibraryWindow(QtWidgets.QWidget):
 
         :rtype: studioqt.Menu
         """
-        menu = studioqt.Menu("", self)
-        menu.setTitle("Settings")
+        menu = studiolibrary.widgets.LibraryMenu("", self)
+        studiolibrary.widgets.setMenuTitle("settings.title", "Settings", menu)
 
         # Adding a blank icon fixes the text alignment issue when using Qt 5.12.+
         icon = studiolibrary.resource.icon("blank")
 
-        action = menu.addAction("Sync")
+        action = menu.addCommand("settings.sync", "Sync")
         action.triggered.connect(self.sync)
         action.setIcon(icon)
 
         menu.addSeparator()
-        action = menu.addAction("Settings")
+        action = menu.addCommand("settings.openDialog", "Settings")
         action.triggered.connect(self.showSettingDialog)
 
         menu.addSeparator()
@@ -1239,66 +1291,56 @@ class LibraryWindow(QtWidgets.QWidget):
         menu.addMenu(librariesMenu)
         menu.addSeparator()
 
-        action = QtWidgets.QAction("Show Menu", menu)
+        action = menu.addCommand("settings.showMenu", "Show Menu")
         action.setCheckable(True)
         action.setChecked(self.isMenuBarWidgetVisible())
         action.triggered[bool].connect(self.setMenuBarWidgetVisible)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Show Sidebar", menu)
+        action = menu.addCommand("settings.showSidebar", "Show Sidebar")
         action.setCheckable(True)
         action.setChecked(self.isFoldersWidgetVisible())
         action.triggered[bool].connect(self.setFoldersWidgetVisible)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Show Preview", menu)
+        action = menu.addCommand("settings.showPreview", "Show Preview")
         action.setCheckable(True)
         action.setChecked(self.isPreviewWidgetVisible())
         action.triggered[bool].connect(self.setPreviewWidgetVisible)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Show Status", menu)
+        action = menu.addCommand("settings.showStatus", "Show Status")
         action.setCheckable(True)
         action.setChecked(self.isStatusBarWidgetVisible())
         action.triggered[bool].connect(self.setStatusBarWidgetVisible)
-        menu.addAction(action)
 
         menu.addSeparator()
 
-        action = QtWidgets.QAction("Save Settings", menu)
+        action = menu.addCommand("settings.save", "Save Settings")
         action.triggered.connect(self.saveSettings)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Reset Settings", menu)
+        action = menu.addCommand("settings.reset", "Reset Settings")
         action.triggered.connect(self.resetSettings)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Open Settings", menu)
+        action = menu.addCommand("settings.open", "Open Settings")
         action.triggered.connect(self.openSettings)
-        menu.addAction(action)
 
         if self.TEMP_PATH_MENU_ENABLED:
-            action = QtWidgets.QAction("Open Temp Path", menu)
+            action = menu.addCommand("settings.tempPath", "Open Temp Path")
             action.triggered.connect(self.openTempPath)
-            menu.addAction(action)
 
         menu.addSeparator()
 
         if self.trashEnabled():
-            action = QtWidgets.QAction("Show Trash Folder", menu)
+            action = menu.addCommand("settings.showTrash", "Show Trash Folder")
             action.setEnabled(self.trashFolderExists())
             action.setCheckable(True)
             action.setChecked(self.isTrashFolderVisible())
             action.triggered[bool].connect(self.setTrashFolderVisible)
-            menu.addAction(action)
 
         menu.addSeparator()
 
-        action = QtWidgets.QAction("Enable Recursive Search", menu)
+        action = menu.addCommand("settings.recursiveSearch", "Enable Recursive Search")
         action.setCheckable(True)
         action.setChecked(self.isRecursiveSearchEnabled())
         action.triggered[bool].connect(self.setRecursiveSearchEnabled)
-        menu.addAction(action)
 
         menu.addSeparator()
 
@@ -1307,27 +1349,23 @@ class LibraryWindow(QtWidgets.QWidget):
 
         menu.addSeparator()
 
-        action = QtWidgets.QAction("Check For Updates", menu)
+        action = menu.addCommand("settings.checkUpdates", "Check For Updates")
         action.setCheckable(True)
         action.setChecked(self.isCheckForUpdateEnabled())
         action.triggered[bool].connect(self.setCheckForUpdateEnabled)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Debug Mode", menu)
+        action = menu.addCommand("settings.debugMode", "Debug Mode")
         action.setCheckable(True)
         action.setChecked(self.isDebug())
         action.triggered[bool].connect(self.setDebugMode)
-        menu.addAction(action)
 
         menu.addSeparator()
 
-        action = QtWidgets.QAction("Report Issue", menu)
+        action = menu.addCommand("settings.reportIssue", "Report Issue")
         action.triggered.connect(self.openReportUrl)
-        menu.addAction(action)
 
-        action = QtWidgets.QAction("Help", menu)
+        action = menu.addCommand("settings.help", "Help")
         action.triggered.connect(self.openHelpUrl)
-        menu.addAction(action)
 
         return menu
 
@@ -1406,7 +1444,7 @@ class LibraryWindow(QtWidgets.QWidget):
         :type items: list[studiolibrary.LibraryItem]
         :rtype: studiolibrary.ContextMenu
         """
-        menu = studioqt.Menu(self)
+        menu = studiolibrary.widgets.LibraryMenu(self)
 
         item = None
 
@@ -1418,8 +1456,8 @@ class LibraryWindow(QtWidgets.QWidget):
             menu.addMenu(self.createNewItemMenu())
 
             if item:
-                editMenu = studioqt.Menu(menu)
-                editMenu.setTitle("Edit")
+                editMenu = studiolibrary.widgets.LibraryMenu(menu)
+                studiolibrary.widgets.setMenuTitle("common.edit", "Edit", editMenu)
                 menu.addMenu(editMenu)
 
                 item.contextEditMenu(editMenu)
@@ -1429,7 +1467,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
                     callback = partial(self.showMoveItemsToTrashDialog, items)
 
-                    action = QtWidgets.QAction("Move to Trash", editMenu)
+                    action = studiolibrary.widgets.menuAction("trash.move", "Move to Trash", editMenu)
                     action.setEnabled(not self.isTrashSelected())
                     action.triggered.connect(callback)
                     editMenu.addAction(action)
@@ -1437,9 +1475,11 @@ class LibraryWindow(QtWidgets.QWidget):
         menu.addSeparator()
 
         sortByMenu = self.SORTBY_MENU_CLASS("Sort By", menu, self.library())
+        studiolibrary.widgets.setMenuTitle("sort.by", "Sort By", sortByMenu)
         menu.addMenu(sortByMenu)
 
         groupByMenu = self.GROUPBY_MENU_CLASS("Group By", menu, self.library())
+        studiolibrary.widgets.setMenuTitle("group.by", "Group By", groupByMenu)
         menu.addMenu(groupByMenu)
 
         menu.addSeparator()
@@ -1489,14 +1529,14 @@ class LibraryWindow(QtWidgets.QWidget):
         
         :rtype: studiolibrary.widgets.MessageBox
         """
-        text = 'Would you like to copy or move the selected item/s?'
+        text = tr("item.movePrompt", "Would you like to copy or move the selected item/s?")
 
-        dialog = studiolibrary.widgets.createMessageBox(self, "Move or Copy items?", text)
+        dialog = studiolibrary.widgets.createMessageBox(self, tr("item.moveOrCopy", "Move or Copy items?"), text)
         dialog.buttonBox().clear()
 
-        dialog.addButton(u'Copy', QtWidgets.QDialogButtonBox.AcceptRole)
-        dialog.addButton(u'Move', QtWidgets.QDialogButtonBox.AcceptRole)
-        dialog.addButton(u'Cancel', QtWidgets.QDialogButtonBox.RejectRole)
+        dialog.addButton(tr("common.copy", "Copy"), QtWidgets.QDialogButtonBox.AcceptRole)
+        dialog.addButton(tr("common.move", "Move"), QtWidgets.QDialogButtonBox.AcceptRole)
+        dialog.addButton(tr("common.cancel", "Cancel"), QtWidgets.QDialogButtonBox.RejectRole)
 
         return dialog
 
@@ -1515,8 +1555,8 @@ class LibraryWindow(QtWidgets.QWidget):
         for item in items:
 
             if item.isVersionPath():
-                raise NameError("You can only save items that were "
-                                "created using Studio Library version 2!")
+                raise NameError(tr("item.legacySave",
+                                   "You can only save items that were created using Studio Library version 2!"))
 
             if os.path.dirname(item.path()) == dst:
                 return
@@ -1564,7 +1604,7 @@ class LibraryWindow(QtWidgets.QWidget):
                 movedItems.append(item)
 
         except Exception as error:
-            self.showExceptionDialog("Move Error", error)
+            self.showExceptionDialog(tr("item.moveError", "Move Error"), error)
             raise
         finally:
             self.library().blockSignals(False)
@@ -1997,7 +2037,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
         studiolibrary.saveSettings(settings)
 
-        self.showToastMessage("Saved")
+        self.showToastMessage(tr("settings.saved", "Saved"))
 
     @studioqt.showWaitCursor
     def loadSettings(self):
@@ -2166,7 +2206,7 @@ class LibraryWindow(QtWidgets.QWidget):
 
         self._splitter.setHandleWidth(2 * dpi)
 
-        self.showToastMessage("DPI: {0}".format(int(dpi * 100)))
+        self.showToastMessage(tr("settings.dpi", "DPI: {value}", value=int(dpi * 100)))
 
         self.reloadStyleSheet()
 
@@ -2385,12 +2425,11 @@ class LibraryWindow(QtWidgets.QWidget):
         items = items or self.selectedItems()
 
         if items:
-            title = "Move to trash?"
-            text = "Are you sure you want to move the selected" \
-                   "item/s to the trash?"
+            title = tr("trash.title", "Move to trash?")
+            text = tr("trash.confirm", "Are you sure you want to move the selected item/s to the trash?")
 
             buttons = [
-                ("Move to Trash", QtWidgets.QDialogButtonBox.AcceptRole),
+                (tr("trash.move", "Move to Trash"), QtWidgets.QDialogButtonBox.AcceptRole, "Move to Trash"),
                 QtWidgets.QDialogButtonBox.Cancel
             ]
 
@@ -2447,12 +2486,13 @@ class LibraryWindow(QtWidgets.QWidget):
         itemCount = len(self.library().results())
         elapsedTime = self.library().searchTime()
 
-        plural = ""
-        if itemCount > 1:
-            plural = "s"
-
-        msg = "Found {0} item{1} in {2:.3f} seconds."
-        msg = msg.format(itemCount, plural, elapsedTime)
+        msg = trn(
+            "search.results",
+            itemCount,
+            "Found {count} item in {seconds:.3f} seconds.",
+            "Found {count} items in {seconds:.3f} seconds.",
+            seconds=elapsedTime,
+        )
         self.statusWidget().showInfoMessage(msg)
 
         logger.debug(msg)

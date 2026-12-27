@@ -16,6 +16,7 @@ NOTE: Make sure you register this item in the config.
 import os
 import logging
 
+from studiolibrary.i18n import tr
 from studiolibrarymaya import baseitem
 
 
@@ -28,6 +29,10 @@ class ExampleItem(baseitem.BaseItem):
     EXTENSION = ".example"
     ICON_PATH = os.path.join(os.path.dirname(__file__), "icons", "pose.png")
 
+    @classmethod
+    def displayName(cls):
+        return tr("item.example", "Example")
+
     def loadSchema(self, **kwargs):
         """
         Get the schema used for loading the example item.
@@ -37,6 +42,7 @@ class ExampleItem(baseitem.BaseItem):
         return [
             {
                 "name": "option",
+                "title": tr("example.option", "Option"),
                 "type": "bool",
                 "default": False,
                 "persistent": True,
@@ -63,21 +69,28 @@ class ExampleItem(baseitem.BaseItem):
             # the BaseItem. How this is handled may change in the future.
             {
                 "name": "folder",
+                "title": tr("item.folder", "Folder"),
                 "type": "path",
                 "layout": "vertical",
                 "visible": False,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "type": "string",
                 "layout": "vertical"
             },
             {
                 "name": "fileType",
+                "title": tr("animation.fileType", "File Type"),
                 "type": "enum",
                 "layout": "vertical",
                 "default": "mayaAscii",
                 "items": ["mayaAscii", "mayaBinary"],
+                "itemLabels": {
+                    "mayaAscii": tr("animation.ascii", "mayaAscii"),
+                    "mayaBinary": tr("animation.binary", "mayaBinary"),
+                },
                 "persistent": True
             },
         ]

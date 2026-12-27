@@ -12,6 +12,7 @@
 
 import os
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -33,7 +34,7 @@ class PreviewWidget(QtWidgets.QWidget):
 
         self.ui.titleFrame.layout().addWidget(widget)
 
-        iconGroupBoxWidget = studiolibrary.widgets.GroupBoxWidget("Icon", self.ui.iconGroup)
+        iconGroupBoxWidget = studiolibrary.widgets.GroupBoxWidget(tr("field.icon", "Icon"), self.ui.iconGroup)
         iconGroupBoxWidget.setObjectName("iconGroupBoxWidget")
         iconGroupBoxWidget.setPersistent(True)
         self.ui.iconTitleFrame.layout().addWidget(iconGroupBoxWidget)
@@ -48,7 +49,7 @@ class PreviewWidget(QtWidgets.QWidget):
             self.ui.formFrame.layout().addWidget(self._formWidget)
 
         self.ui.acceptButton.hide()
-        self.ui.acceptButton.setText("Load")
+        self.ui.acceptButton.setText(tr("common.load", "Load"))
         self.ui.acceptButton.clicked.connect(self.accept)
 
         self.createSequenceWidget()
@@ -106,7 +107,7 @@ class PreviewWidget(QtWidgets.QWidget):
         vlayout.addLayout(hlayout)
 
         titleButton = QtWidgets.QLabel(self)
-        titleButton.setText(self.item().NAME)
+        titleButton.setText(self.item().displayName())
         titleButton.setObjectName("titleButton")
         titleWidget.ui.titleButton = titleButton
 

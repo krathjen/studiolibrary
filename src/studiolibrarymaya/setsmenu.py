@@ -14,6 +14,7 @@ import os
 import logging
 from functools import partial
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtWidgets
 
@@ -35,7 +36,7 @@ def selectContentAction(item, parent=None):
     :param parent: QtWidgets.QMenu
     """
     arrowIcon = QtGui.QIcon(ARROW_ICON_PATH)
-    action = QtWidgets.QAction(arrowIcon, "Select content", parent)
+    action = QtWidgets.QAction(arrowIcon, tr("selection.selectContent", "Select content"), parent)
     action.triggered.connect(item.selectContent)
     return action
 
@@ -83,7 +84,7 @@ class SetsMenu(QtWidgets.QMenu):
         :type enableSelectContent: bool
         """
         parent = parent or item.libraryWindow()
-        QtWidgets.QMenu.__init__(self, "Selection Sets", parent)
+        QtWidgets.QMenu.__init__(self, tr("selection.title", "Selection Sets"), parent)
 
         icon = QtGui.QIcon(setsitem.SetsItem.ICON_PATH)
         self.setIcon(icon)
@@ -163,6 +164,6 @@ class SetsMenu(QtWidgets.QMenu):
                 action.triggered.connect(callback)
                 self.addAction(action)
         else:
-            action = QtWidgets.QAction("No selection sets found!", self)
+            action = QtWidgets.QAction(tr("selection.empty", "No selection sets found!"), self)
             action.setEnabled(False)
             self.addAction(action)
