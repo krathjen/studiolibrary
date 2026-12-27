@@ -23,6 +23,7 @@ def version():
 
 
 from studiolibrary import config
+from studiolibrary.i18n import tr, trn
 from studiolibrary import resource
 from studiolibrary.utils import *
 from studiolibrary.library import Library
