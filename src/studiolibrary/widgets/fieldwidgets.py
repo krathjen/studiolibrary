@@ -14,6 +14,7 @@ import re
 import logging
 import functools
 
+from studiolibrary.i18n import tr, trn
 from studiovendor import six
 from studiovendor.Qt import QtGui, QtCore, QtWidgets
 
@@ -222,6 +223,8 @@ class FieldWidget(QtWidgets.QFrame):
         """
         self.blockSignals(True)
 
+        if "itemLabels" in data:
+            self._data["itemLabels"] = data["itemLabels"]
         items = data.get('items')
         if items is not None:
             self.setItems(items)
@@ -519,7 +522,7 @@ class FieldWidget(QtWidgets.QFrame):
 
         for action in actions:
 
-            name = action.get("name", "No name found")
+            name = action.get("name") or tr("field.unnamed", "No name found")
             enabled = action.get("enabled", True)
             callback = action.get("callback")
 
@@ -708,12 +711,14 @@ class ObjectsFieldWidget(FieldWidget):
         """
         if value:
             count = len(value)
-            plural = "s" if count > 1 else ""
-
-            msg = "{0} object{1} selected for saving"
-            msg = msg.format(str(count), plural)
+            msg = trn(
+                "selection.count",
+                count,
+                "{count} object selected for saving",
+                "{count} objects selected for saving",
+            )
         else:
-            msg = "Nothing selected for saving"
+            msg = tr("validation.noSelection", "Nothing selected for saving")
 
         self._value = value
         self.widget().setText(msg)
@@ -778,7 +783,7 @@ class PathFieldWidget(StringFieldWidget):
         path = self.value()
         path = QtWidgets.QFileDialog.getExistingDirectory(
             None,
-            "Browse Folder",
+            tr("folder.browse", "Browse Folder"),
             path
         )
         if path:
@@ -1007,6 +1012,11 @@ class StringDoubleFieldWidget(FieldWidget):
 
 class EnumFieldWidget(FieldWidget):
 
+    def itemLabels(self):
+        """Editable values are user data, not localized option captions."""
+        if not self.data().get("editable") and not self.widget().isEditable():
+            return self.data().get("itemLabels")
+
     def __init__(self, *args, **kwargs):
         super(EnumFieldWidget, self).__init__(*args, **kwargs)
 
@@ -1021,6 +1031,10 @@ class EnumFieldWidget(FieldWidget):
         
         :rtype: unicode 
         """
+        if self.itemLabels():
+            index = self.widget().currentIndex()
+            if index >= 0:
+                return self.widget().itemData(index)
         return six.text_type(self.widget().currentText())
 
     def setState(self, state):
@@ -1049,7 +1063,10 @@ class EnumFieldWidget(FieldWidget):
 
         :type text: str
         """
-        index = self.widget().findText(text, QtCore.Qt.MatchExactly)
+        if self.itemLabels():
+            index = self.widget().findData(text)
+        else:
+            index = self.widget().findText(text, QtCore.Qt.MatchExactly)
         if index != -1:
             self.widget().setCurrentIndex(index)
         else:
@@ -1064,7 +1081,11 @@ class EnumFieldWidget(FieldWidget):
         :type items: list[unicode]
         """
         self.widget().clear()
-        self.widget().addItems(items)
+        if self.itemLabels():
+            for item in items:
+                self.widget().addItem(self.itemLabels().get(item, item), item)
+        else:
+            self.widget().addItems(items)
 
 
 class TagsFieldWidget(FieldWidget):
@@ -1169,7 +1190,7 @@ class RadioFieldWidget(FieldWidget):
         """
         for radioButton in self._radioButtons:
             if radioButton.isChecked():
-                return radioButton.text()
+                return radioButton.property("value")
         return ""
 
     def setValue(self, value):
@@ -1179,7 +1200,7 @@ class RadioFieldWidget(FieldWidget):
         :type: str
         """
         for radioButton in self._radioButtons:
-            checked = radioButton.text() == value
+            checked = radioButton.property("value") == value
             radioButton.setChecked(checked)
 
     def clear(self):
@@ -1188,6 +1209,7 @@ class RadioFieldWidget(FieldWidget):
             radioButton.destroy()
             radioButton.close()
             radioButton.hide()
+        self._radioButtons = []
 
     def setItems(self, items):
         """
@@ -1200,7 +1222,9 @@ class RadioFieldWidget(FieldWidget):
         for item in items:
             widget = QtWidgets.QRadioButton(self)
             widget.clicked.connect(self.emitValueChanged)
-            widget.setText(item)
+            widget.setProperty("value", item)
+            label = self.data().get("itemLabels", {}).get(item, item)
+            widget.setText(label)
 
             self._radioButtons.append(widget)
             self._radioFrame.layout().addWidget(widget)
@@ -1227,7 +1251,8 @@ class ButtonGroupFieldWidget(FieldWidget):
         for item in items:
             i += 1
 
-            button = QtWidgets.QPushButton(item, self)
+            label = self.data().get("itemLabels", {}).get(item, item)
+            button = QtWidgets.QPushButton(label, self)
             button.setCheckable(True)
 
             callback = functools.partial(self.setValue, item)

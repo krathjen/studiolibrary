@@ -13,6 +13,7 @@
 import os
 import logging
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -43,9 +44,9 @@ class BaseSaveWidget(QtWidgets.QWidget):
         QtWidgets.QWidget.__init__(self, parent)
 
         self.setObjectName("studioLibraryBaseSaveWidget")
-        self.setWindowTitle("Save Item")
 
         studioqt.loadUi(self)
+        self.setWindowTitle(tr("item.saveTitle", "Save Item"))
 
         self._item = item
         self._scriptJob = None
@@ -55,6 +56,7 @@ class BaseSaveWidget(QtWidgets.QWidget):
         widget.ui.menuButton.hide()
         self.ui.titleFrame.layout().addWidget(widget)
 
+        self.ui.acceptButton.setText(tr("common.save", "Save"))
         self.ui.acceptButton.clicked.connect(self.accept)
         self.ui.selectionSetButton.clicked.connect(self.showSelectionSetsMenu)
 
@@ -101,7 +103,7 @@ class BaseSaveWidget(QtWidgets.QWidget):
         vlayout.addLayout(hlayout)
 
         titleButton = QtWidgets.QLabel(self)
-        titleButton.setText(self.item().NAME)
+        titleButton.setText(self.item().displayName())
         titleButton.setObjectName("titleButton")
         titleWidget.ui.titleButton = titleButton
 
@@ -132,32 +134,35 @@ class BaseSaveWidget(QtWidgets.QWidget):
         self.ui.thumbnailFrame.layout().insertWidget(0, self.ui.thumbnailButton)
         self.ui.thumbnailButton.clicked.connect(self.thumbnailCapture)
 
-        text = "Click to capture a thumbnail from the current model panel.\n" \
-               "CTRL + Click to show the capture window for better framing."
+        text = tr(
+            "thumbnail.tip",
+            "Click to capture a thumbnail from the current model panel.\nCTRL + "
+            "Click to show the capture window for better framing.",
+        )
 
         self.ui.thumbnailButton.setToolTip(text)
 
         path = studiolibrary.resource.get("icons", "camera.svg")
         self.ui.thumbnailButton.addAction(
             path,
-            "Capture new image",
-            "Capture new image",
+            tr("thumbnail.capture", "Capture new image"),
+            tr("thumbnail.capture", "Capture new image"),
             self.thumbnailCapture
         )
 
         path = studiolibrary.resource.get("icons", "expand.svg")
         self.ui.thumbnailButton.addAction(
             path,
-            "Show Capture window",
-            "Show Capture window",
+            tr("thumbnail.window", "Show Capture window"),
+            tr("thumbnail.window", "Show Capture window"),
             self.showCaptureWindow
         )
 
         path = studiolibrary.resource.get("icons", "folder.svg")
         self.ui.thumbnailButton.addAction(
             path,
-            "Load image from disk",
-            "Load image from disk",
+            tr("thumbnail.load", "Load image from disk"),
+            tr("thumbnail.load", "Load image from disk"),
             self.showBrowseImageDialog
         )
 
@@ -315,9 +320,12 @@ class BaseSaveWidget(QtWidgets.QWidget):
         :rtype: None or QtWidgets.QDialogButtonBox.StandardButton
         """
         result = None
-        text = 'To help speed up the playblast you can set the "by frame" ' \
-               'to a number greater than 1. For example if the "by frame" ' \
-               'is set to 2 it will playblast every second frame.'
+        text = tr(
+            "thumbnail.playblastText",
+            "To help speed up the playblast you can set the \"by frame\" to a "
+            "number greater than 1. For example if the \"by frame\" is set to 2 it "
+            "will playblast every second frame.",
+        )
 
         options = self.formWidget().values()
         byFrame = options.get("byFrame", 1)
@@ -336,10 +344,11 @@ class BaseSaveWidget(QtWidgets.QWidget):
 
             result = studiolibrary.widgets.MessageBox.question(
                 self.libraryWindow(),
-                title="Playblast Tip",
+                title=tr("thumbnail.playblastTip", "Playblast Tip"),
                 text=text,
                 buttons=buttons,
                 enableDontShowCheckBox=True,
+                settingsKey="PlayblastTipMessageBox",
             )
 
         return result
@@ -348,8 +357,8 @@ class BaseSaveWidget(QtWidgets.QWidget):
         """Show a file dialog for choosing an image from disc."""
         fileDialog = QtWidgets.QFileDialog(
             self,
-            caption="Open Image",
-            filter="Image Files (*.png *.jpg)"
+            caption=tr("thumbnail.open", "Open Image"),
+            filter=tr("thumbnail.filter", "Image Files ({patterns})", patterns="*.png *.jpg")
         )
 
         fileDialog.fileSelected.connect(self.setThumbnailPath)
@@ -397,6 +406,8 @@ class BaseSaveWidget(QtWidgets.QWidget):
             path = studiolibrary.tempPath("sequence", "thumbnail.jpg")
             mutils.gui.thumbnailCapture(
                 show=show,
+                title=tr("thumbnail.captureTitle", "Capture Window"),
+                buttonText=tr("thumbnail.captureButton", "Capture"),
                 path=path,
                 startFrame=startFrame,
                 endFrame=endFrame,
@@ -406,7 +417,7 @@ class BaseSaveWidget(QtWidgets.QWidget):
             )
 
         except Exception as e:
-            title = "Error while capturing thumbnail"
+            title = tr("thumbnail.error", "Error while capturing thumbnail")
             studiolibrary.widgets.MessageBox.critical(self.libraryWindow(), title, str(e))
             raise
 
@@ -416,8 +427,8 @@ class BaseSaveWidget(QtWidgets.QWidget):
 
         :rtype: int
         """
-        title = "Create a thumbnail"
-        text = "Would you like to capture a thumbnail?"
+        title = tr("thumbnail.create", "Create a thumbnail")
+        text = tr("thumbnail.prompt", "Would you like to capture a thumbnail?")
 
         buttons = [
             QtWidgets.QDialogButtonBox.Yes,
@@ -463,7 +474,7 @@ class BaseSaveWidget(QtWidgets.QWidget):
         except Exception as e:
             studiolibrary.widgets.MessageBox.critical(
                 self.libraryWindow(),
-                "Error while saving",
+                tr("item.saveError", "Error while saving"),
                 str(e),
             )
             raise

@@ -13,6 +13,7 @@
 import os
 import logging
 
+from studiolibrary.i18n import tr
 from studiolibrarymaya import baseitem
 
 try:
@@ -43,6 +44,10 @@ class AnimItem(baseitem.BaseItem):
     ICON_PATH = os.path.join(os.path.dirname(__file__), "icons", "animation.png")
     TRANSFER_CLASS = mutils.Animation
 
+    @classmethod
+    def displayName(cls):
+        return tr("item.animation", "Animation")
+
     def imageSequencePath(self):
         """
         Return the image sequence location for playing the animation preview.
@@ -65,17 +70,18 @@ class AnimItem(baseitem.BaseItem):
         endFrame = anim.endFrame() or 0
 
         value = "{0} - {1}".format(startFrame, endFrame)
-        schema.insert(3, {"name": "Range", "value": value})
+        schema.insert(3, {"name": "Range", "title": tr("animation.range", "Range"), "value": value})
 
         schema.extend([
             {
                 "name": "optionsGroup",
-                "title": "Options",
+                "title": tr("field.options", "Options"),
                 "type": "group",
                 "order": 2,
             },
             {
                 "name": "connect",
+                "title": tr("animation.connect", "Connect"),
                 "type": "bool",
                 "inline": True,
                 "default": False,
@@ -84,6 +90,7 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "currentTime",
+                "title": tr("animation.currentTime", "Current Time"),
                 "type": "bool",
                 "inline": True,
                 "default": True,
@@ -92,13 +99,20 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "sourceTime",
-                "title": "source",
+                "title": tr("animation.source", "source"),
                 "type": "range",
                 "default": [startFrame, endFrame],
             },
             {
                 "name": "option",
+                "title": tr("animation.loadMode", "Option"),
                 "type": "enum",
+                "itemLabels": {
+                    "replace": tr("animation.replace", "replace"),
+                    "replace all": tr("animation.replaceAll", "replace all"),
+                    "insert": tr("animation.insert", "insert"),
+                    "merge": tr("animation.merge", "merge"),
+                },
                 "default": "replace all",
                 "items": ["replace", "replace all", "insert", "merge"],
                 "persistent": True,
@@ -142,18 +156,25 @@ class AnimItem(baseitem.BaseItem):
         return [
             {
                 "name": "folder",
+                "title": tr("item.folder", "Folder"),
                 "type": "path",
                 "layout": "vertical",
                 "visible": False,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "type": "string",
                 "layout": "vertical"
             },
             {
                 "name": "fileType",
+                "title": tr("animation.fileType", "File Type"),
                 "type": "enum",
+                "itemLabels": {
+                    "mayaAscii": tr("animation.ascii", "mayaAscii"),
+                    "mayaBinary": tr("animation.binary", "mayaBinary"),
+                },
                 "layout": "vertical",
                 "default": "mayaAscii",
                 "items": ["mayaAscii", "mayaBinary"],
@@ -161,26 +182,28 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "frameRange",
+                "title": tr("animation.frameRange", "Frame Range"),
                 "type": "range",
                 "layout": "vertical",
                 "default": [start, end],
                 "actions": [
                     {
-                        "name": "From Timeline",
+                        "name": tr("range.timeline", "From Timeline"),
                         "callback": mutils.playbackFrameRange
                     },
                     {
-                        "name": "From Selected Timeline",
+                        "name": tr("range.selectedTimeline", "From Selected Timeline"),
                         "callback": mutils.selectedFrameRange
                     },
                     {
-                        "name": "From Selected Objects",
+                        "name": tr("range.selectedObjects", "From Selected Objects"),
                         "callback": mutils.selectedObjectsFrameRange
                     },
                 ]
             },
             {
                 "name": "byFrame",
+                "title": tr("animation.byFrame", "By Frame"),
                 "type": "int",
                 "default": 1,
                 "layout": "vertical",
@@ -188,11 +211,13 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "comment",
+                "title": tr("field.comment", "Comment"),
                 "type": "text",
                 "layout": "vertical"
             },
             {
                 "name": "bakeConnected",
+                "title": tr("animation.bakeConnected", "Bake Connected"),
                 "type": "bool",
                 "default": False,
                 "persistent": True,
@@ -201,6 +226,7 @@ class AnimItem(baseitem.BaseItem):
             },
             {
                 "name": "objects",
+                "title": tr("field.objects", "Objects"),
                 "type": "objects",
                 "label": {
                     "visible": False
@@ -222,7 +248,7 @@ class AnimItem(baseitem.BaseItem):
             fields.extend([
                 {
                     "name": "byFrame",
-                    "error": "The by frame value cannot be less than 1!"
+                    "error": tr("validation.step", "The by frame value cannot be less than 1!")
                 }
             ])
 
@@ -232,8 +258,10 @@ class AnimItem(baseitem.BaseItem):
             fields.extend([
                 {
                     "name": "frameRange",
-                    "error":  "The start frame cannot be greater "
-                              "than or equal to the end frame!"
+                    "error": tr(
+                        "validation.range",
+                        "The start frame cannot be greater than or equal to the end frame!",
+                    )
                 }
             ])
 
@@ -243,8 +271,10 @@ class AnimItem(baseitem.BaseItem):
             fields.extend([
                 {
                     "name": "objects",
-                    "error": "No animation was found on the selected object/s!"
-                             "Please create a pose instead!",
+                    "error": tr(
+                        "animation.noAnimation",
+                        "No animation was found on the selected objects. Please create a pose instead.",
+                    ),
                 }
             ])
 

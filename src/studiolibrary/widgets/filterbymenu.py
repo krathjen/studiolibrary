@@ -12,6 +12,8 @@
 
 from functools import partial
 
+from studiolibrary.i18n import tr
+from studiolibrary.labels import columnTitle, typeTitle
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -99,7 +101,7 @@ class FilterByAction(QtWidgets.QWidgetAction):
         name = facet.get("name") or ""
         count = str(facet.get("count", 0))
 
-        title = name.replace(".", "").title()
+        title = typeTitle(name)
 
         label = QtWidgets.QCheckBox(widget)
         label.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)
@@ -266,15 +268,15 @@ class FilterByMenu(QtWidgets.QMenu):
 
         self._facets = self.dataset().distinct(field, queries=queries)
 
-        action = SeparatorAction("Show " + field.title(), self)
+        action = SeparatorAction(tr("filter.show", "Show {field}", field=columnTitle(field, title=True)), self)
         self.addAction(action)
 
         if NEW_STYLE:
             action = LabelAction(self)
-            action._name = "Show All"
+            action._name = tr("filter.all", "Show All")
             self.addAction(action)
         else:
-            action = self.addAction("Show All")
+            action = self.addAction(tr("filter.all", "Show All"))
 
         action.setEnabled(not self.isShowAllEnabled())
         callback = partial(self._showAllClicked)
@@ -289,7 +291,7 @@ class FilterByMenu(QtWidgets.QMenu):
             checked = self.settings().get(name, True)
 
             title = "{name}\t({count})"
-            title = title.format(name=name.replace(".", "").title(), count=count)
+            title = title.format(name=typeTitle(name), count=count)
 
             if NEW_STYLE:
                 action = FilterByAction(self)

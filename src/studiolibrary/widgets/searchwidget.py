@@ -13,6 +13,7 @@
 import logging
 from functools import partial
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -46,11 +47,14 @@ class SearchWidget(QtWidgets.QLineEdit):
         self._clearButton.setCursor(QtCore.Qt.ArrowCursor)
         icon = studiolibrary.resource.icon("xmark")
         self._clearButton.setIcon(icon)
-        self._clearButton.setToolTip("Clear all search text")
+        self._clearButton.setToolTip(tr("search.clear", "Clear all search text"))
         self._clearButton.clicked.connect(self._clearClicked)
         self._clearButton.setStyleSheet("QFrame {background-color: transparent;}")
 
-        self.setPlaceholderText(self.PLACEHOLDER_TEXT)
+        placeholder = self.PLACEHOLDER_TEXT
+        if placeholder == "Search":
+            placeholder = tr("search.placeholder", "Search")
+        self.setPlaceholderText(placeholder)
         self.textChanged.connect(self._textChanged)
 
         self.update()
@@ -183,11 +187,11 @@ class SearchWidget(QtWidgets.QLineEdit):
         :rtype: QGui.QMenu
         """
         menu = QtWidgets.QMenu(parent)
-        menu.setTitle("Space Operator")
+        menu.setTitle(tr("search.operator", "Space Operator"))
 
         # Create the space operator for the OR operator
         action = QtWidgets.QAction(menu)
-        action.setText("OR")
+        action.setText(tr("search.or", "OR"))
         action.setCheckable(True)
 
         callback = partial(self.setSpaceOperator, "or")
@@ -200,7 +204,7 @@ class SearchWidget(QtWidgets.QLineEdit):
 
         # Create the space operator for the AND operator
         action = QtWidgets.QAction(menu)
-        action.setText("AND")
+        action.setText(tr("search.and", "AND"))
         action.setCheckable(True)
 
         callback = partial(self.setSpaceOperator, "and")
@@ -225,7 +229,7 @@ class SearchWidget(QtWidgets.QLineEdit):
         icon = studiolibrary.resource.icon("blank")
 
         subMenu = self.createStandardContextMenu()
-        subMenu.setTitle("Edit")
+        subMenu.setTitle(tr("common.edit", "Edit"))
         subMenu.setIcon(icon)
 
         menu.addMenu(subMenu)

@@ -54,6 +54,8 @@ def thumbnailCapture(
         captured=None,
         show=False,
         modifier=True,
+        title="Capture Window",
+        buttonText="Capture",
 ):
     """
     Capture a playblast and save it to the given path.
@@ -82,6 +84,8 @@ def thumbnailCapture(
         startFrame=startFrame,
         endFrame=endFrame,
         step=step,
+        title=title,
+        buttonText=buttonText,
     )
 
     if captured:
@@ -109,7 +113,8 @@ class ThumbnailCaptureDialog(QtWidgets.QDialog):
     captured = QtCore.Signal(str)
     capturing = QtCore.Signal(str)
 
-    def __init__(self, path="", parent=None, startFrame=None, endFrame=None, step=1):
+    def __init__(self, path="", parent=None, startFrame=None, endFrame=None, step=1,
+                 title="Capture Window", buttonText="Capture"):
         """
         :type path: str
         :type parent: QtWidgets.QWidget
@@ -137,9 +142,9 @@ class ThumbnailCaptureDialog(QtWidgets.QDialog):
         self.setStartFrame(startFrame)
 
         self.setObjectName("CaptureWindow")
-        self.setWindowTitle("Capture Window")
+        self.setWindowTitle(title)
 
-        self._captureButton = QtWidgets.QPushButton("Capture")
+        self._captureButton = QtWidgets.QPushButton(buttonText)
         self._captureButton.clicked.connect(self.capture)
 
         self._modelPanelWidget = mutils.gui.modelpanelwidget.ModelPanelWidget(self)

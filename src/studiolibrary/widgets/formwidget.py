@@ -14,6 +14,7 @@ import re
 import logging
 import functools
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui, QtCore, QtWidgets
 
 from . import settings
@@ -233,7 +234,7 @@ class FormWidget(QtWidgets.QFrame):
         :type layout: None or str
         :type errorsVisible: bool
         """
-        self._schema = self._sortSchema(schema)
+        self._schema = self._sortSchema([dict(field) for field in schema])
 
         for field in self._schema:
 
@@ -528,7 +529,6 @@ class FormDialog(QtWidgets.QFrame):
 
         self._title = QtWidgets.QLabel(self)
         self._title.setObjectName('title')
-        self._title.setText('FORM')
         self.layout().addWidget(self._title)
 
         self._description = QtWidgets.QLabel(self)
@@ -552,12 +552,12 @@ class FormDialog(QtWidgets.QFrame):
 
         self._acceptButton = QtWidgets.QPushButton(self)
         self._acceptButton.setObjectName('acceptButton')
-        self._acceptButton.setText('Submit')
+        self._acceptButton.setText(tr("common.submit", "Submit"))
         self._acceptButton.clicked.connect(self.accept)
 
         self._rejectButton = QtWidgets.QPushButton(self)
         self._rejectButton.setObjectName('rejectButton')
-        self._rejectButton.setText('Cancel')
+        self._rejectButton.setText(tr("common.cancel", "Cancel"))
         self._rejectButton.clicked.connect(self.reject)
 
         buttonLayout.addWidget(self._acceptButton)

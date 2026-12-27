@@ -12,6 +12,7 @@
 
 import logging
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -40,7 +41,7 @@ class LineEdit(QtWidgets.QLineEdit):
         self._clearButton.setObjectName("clear")
         self._clearButton.setCursor(QtCore.Qt.ArrowCursor)
         self._clearButton.setIcon(icon)
-        self._clearButton.setToolTip("Clear all search text")
+        self._clearButton.setToolTip(tr("search.clear", "Clear all search text"))
         self._clearButton.clicked.connect(self._clearClicked)
         self._clearButton.setStyleSheet("QPushButton{background-color: transparent;}")
 

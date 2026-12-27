@@ -13,6 +13,8 @@
 import logging
 from functools import partial
 
+from studiolibrary.i18n import tr
+from studiolibrary.labels import columnTitle
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -282,8 +284,8 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
         :type column: int
         :rtype: str
         """
-        if column is not None:
-            return self.headerItem().text(column)
+        if column is not None and 0 <= column < len(self._headerLabels):
+            return self._headerLabels[column]
 
     def headerLabels(self):
         """
@@ -325,13 +327,11 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
         if "Custom Order" not in labels:
             labels.append("Custom Order")
 
-        self.setColumnHidden("Custom Order", True)
-
-        columnSettings = self.columnSettings()
-
-        QtWidgets.QTreeWidget.setHeaderLabels(self, labels)
+        columnSettings = self.columnSettings() if self._headerLabels else {}
+        self._hiddenColumns["Custom Order"] = True
 
         self._headerLabels = labels
+        QtWidgets.QTreeWidget.setHeaderLabels(self, [columnTitle(label) for label in labels])
         self.updateColumnHidden()
 
         self.setColumnSettings(columnSettings)
@@ -372,11 +372,8 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
         
         :rtype: None 
         """
-        self.showAllColumns()
-        columnLabels = self._hiddenColumns.keys()
-
-        for columnLabel in columnLabels:
-            self.setColumnHidden(columnLabel, self._hiddenColumns[columnLabel])
+        for column, label in enumerate(self._headerLabels):
+            self.setColumnHidden(column, self._hiddenColumns.get(label, False))
 
     def setColumnHidden(self, column, value):
         """
@@ -534,13 +531,13 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
         menu = QtWidgets.QMenu(self)
         label = self.labelFromColumn(column)
 
-        action = menu.addAction("Hide '{0}'".format(label))
+        action = menu.addAction(tr("column.hide", "Hide '{column}'", column=columnTitle(label)))
         callback = partial(self.setColumnHidden, column, True)
         action.triggered.connect(callback)
 
         menu.addSeparator()
 
-        action = menu.addAction('Resize to Contents')
+        action = menu.addAction(tr("column.resize", "Resize to Contents"))
         callback = partial(self.resizeColumnToContents, column)
         action.triggered.connect(callback)
 
@@ -596,12 +593,12 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
 
         :rtype: QtWidgets.QMenu
         """
-        menu = QtWidgets.QMenu("Show/Hide Column", self)
+        menu = QtWidgets.QMenu(tr("column.visibility", "Show/Hide Column"), self)
 
-        action = menu.addAction("Show All")
+        action = menu.addAction(tr("filter.all", "Show All"))
         action.triggered.connect(self.showAllColumns)
 
-        action = menu.addAction("Hide All")
+        action = menu.addAction(tr("column.hideAll", "Hide All"))
         action.triggered.connect(self.hideAllColumns)
 
         menu.addSeparator()
@@ -611,7 +608,7 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
             label = self.labelFromColumn(column)
             isHidden = self.isColumnHidden(column)
 
-            action = menu.addAction(label)
+            action = menu.addAction(columnTitle(label))
             action.setCheckable(True)
             action.setChecked(not isHidden)
 
@@ -630,18 +627,18 @@ class TreeWidget(ItemViewMixin, QtWidgets.QTreeWidget):
 
         :rtype: QtWidgets.QMenu
         """
-        menu = QtWidgets.QMenu("Copy Text", self)
+        menu = QtWidgets.QMenu(tr("column.copyText", "Copy Text"), self)
 
         if self.selectedItems():
 
             for column in range(self.columnCount()):
                 label = self.labelFromColumn(column)
-                action = menu.addAction(label)
+                action = menu.addAction(columnTitle(label))
                 callback = partial(self.copyText, column)
                 action.triggered.connect(callback)
 
         else:
-            action = menu.addAction("No items selected")
+            action = menu.addAction(tr("column.noSelection", "No items selected"))
             action.setEnabled(False)
 
         return menu

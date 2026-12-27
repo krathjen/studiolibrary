@@ -17,6 +17,7 @@ try:
 except ImportError as error:
     print(error)
 
+from studiolibrary.i18n import tr
 from studiolibrarymaya import baseitem
 
 
@@ -37,6 +38,10 @@ class SetsItem(baseitem.BaseItem):
     ICON_PATH = os.path.join(os.path.dirname(__file__), "icons", "selectionSet.png")
     TRANSFER_CLASS = mutils.SelectionSet
     TRANSFER_BASENAME = "set.json"
+
+    @classmethod
+    def displayName(cls):
+        return tr("item.selectionSet", "Selection Set")
 
     def loadFromCurrentValues(self):
         """Load the selection set using the settings for this item."""

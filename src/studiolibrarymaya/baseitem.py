@@ -14,6 +14,7 @@ import os
 import shutil
 import logging
 
+from studiolibrary.i18n import tr, trn
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 
@@ -177,7 +178,7 @@ class BaseItem(studiolibrary.LibraryItem):
         try:
             self.load(objects=objects, **kwargs)
         except Exception as error:
-            self.showErrorDialog("Item Error", str(error))
+            self.showErrorDialog(tr("item.error", "Item Error"), str(error))
             raise
 
     def contextMenu(self, menu, items=None):
@@ -251,7 +252,7 @@ class BaseItem(studiolibrary.LibraryItem):
         try:
             self.transferObject().select(namespaces=namespaces, **kwargs)
         except Exception as error:
-            self.showErrorDialog("Item Error", str(error))
+            self.showErrorDialog(tr("item.error", "Item Error"), str(error))
             raise
 
     def loadSchema(self):
@@ -265,39 +266,43 @@ class BaseItem(studiolibrary.LibraryItem):
             modified = studiolibrary.timeAgo(modified)
 
         count = self.transferObject().objectCount()
-        plural = "s" if count > 1 else ""
-        contains = str(count) + " Object" + plural
+        contains = trn("info.objects", count, "{count} Object", "{count} Objects")
 
         return [
             {
                 "name": "infoGroup",
-                "title": "Info",
+                "title": tr("field.info", "Info"),
                 "type": "group",
                 "order": 1,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "value": self.name(),
             },
             {
                 "name": "owner",
+                "title": tr("field.owner", "Owner"),
                 "value": self.transferObject().owner(),
             },
             {
                 "name": "created",
+                "title": tr("field.created", "Created"),
                 "value": modified,
             },
             {
                 "name": "contains",
+                "title": tr("field.contains", "Contains"),
                 "value": contains,
             },
             {
                 "name": "comment",
-                "value": self.transferObject().description() or "No comment",
+                "title": tr("field.comment", "Comment"),
+                "value": self.transferObject().description() or tr("field.noComment", "No comment"),
             },
             {
                 "name": "namespaceGroup",
-                "title": "Namespace",
+                "title": tr("namespace.title", "Namespace"),
                 "type": "group",
                 "order": 10,
             },
@@ -305,6 +310,11 @@ class BaseItem(studiolibrary.LibraryItem):
                 "name": "namespaceOption",
                 "title": "",
                 "type": "radio",
+                "itemLabels": {
+                    "From file": tr("namespace.file", "From file"),
+                    "From selection": tr("namespace.selection", "From selection"),
+                    "Use custom": tr("namespace.custom", "Use custom"),
+                },
                 "value": "From file",
                 "items": ["From file", "From selection", "Use custom"],
                 "persistent": True,
@@ -376,22 +386,26 @@ class BaseItem(studiolibrary.LibraryItem):
         return [
             {
                 "name": "folder",
+                "title": tr("item.folder", "Folder"),
                 "type": "path",
                 "layout": "vertical",
                 "visible": False,
             },
             {
                 "name": "name",
+                "title": tr("field.name", "Name"),
                 "type": "string",
                 "layout": "vertical",
             },
             {
                 "name": "comment",
+                "title": tr("field.comment", "Comment"),
                 "type": "text",
                 "layout": "vertical"
             },
             {
                 "name": "objects",
+                "title": tr("field.objects", "Objects"),
                 "type": "objects",
                 "label": {"visible": False}
             },
@@ -409,19 +423,19 @@ class BaseItem(studiolibrary.LibraryItem):
         if not kwargs.get("folder"):
             fields.append({
                 "name": "folder",
-                "error": "No folder selected. Please select a destination folder.",
+                "error": tr("validation.folder", "No folder selected. Please select a destination folder."),
             })
 
         if not kwargs.get("name"):
             fields.append({
                 "name": "name",
-                "error": "No name specified. Please set a name before saving.",
+                "error": tr("validation.name", "No name specified. Please set a name before saving."),
             })
 
         selection = maya.cmds.ls(selection=True) or []
         msg = ""
         if not selection:
-            msg = "No objects selected. Please select at least one object."
+            msg = tr("validation.objects", "No objects selected. Please select at least one object.")
 
         fields.append({
                 "name": "objects",

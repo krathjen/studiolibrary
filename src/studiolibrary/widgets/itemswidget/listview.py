@@ -12,6 +12,7 @@
 
 import logging
 
+from studiolibrary.i18n import tr
 from studiovendor.Qt import QtGui
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
@@ -499,7 +500,7 @@ class ListView(ItemViewMixin, QtWidgets.QListView):
             if self.treeWidget().isSortByCustomOrder():
                 self.moveItems(selectedItems, item)
             else:
-                msg = "You can only re-order items when sorting by custom order."
+                msg = tr("view.customOnly", "You can only re-order items when sorting by custom order.")
                 logger.info(msg)
 
         if item:

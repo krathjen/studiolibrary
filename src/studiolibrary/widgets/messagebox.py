@@ -12,9 +12,11 @@
 
 from .themesmenu import Theme
 
+from studiolibrary.i18n import tr
 from studiovendor import six
 from studiovendor.Qt import QtCore
 from studiovendor.Qt import QtWidgets
+
 
 import studioqt
 import studiolibrary
@@ -92,7 +94,8 @@ def showMessageBox(
         headerIcon=None,
         headerColor=None,
         enableDontShowCheckBox=False,
-        force=False
+        force=False,
+        settingsKey=None
 ):
     """
     Open a question message box with the given options.
@@ -108,8 +111,8 @@ def showMessageBox(
 
     :rtype: MessageBox
     """
-    key = '{0}MessageBox'.format(title.replace(" ", ""))
-    data = settings.get(key, {})
+    key = settingsKey or '{0}MessageBox'.format(title.replace(" ", ""))
+    data = settings.get(key, {}) if enableDontShowCheckBox else {}
 
     clickedButton = data.get("clickedButton",  -1)
     dontShowAgain = data.get("dontShowAgain", False)
@@ -136,7 +139,7 @@ def showMessageBox(
         mb.close()
 
         clickedButton = mb.clickedStandardButton()
-        if clickedButton != QtWidgets.QDialogButtonBox.Cancel:
+        if enableDontShowCheckBox and clickedButton != QtWidgets.QDialogButtonBox.Cancel:
 
             # Save the button that was clicked by the user
             settings.set(key,
@@ -208,7 +211,8 @@ class MessageBox(QtWidgets.QDialog):
         buttons=None,
         headerIcon=None,
         headerColor=None,
-        enableDontShowCheckBox=False
+        enableDontShowCheckBox=False,
+        settingsKey=None
     ):
         """
         Open a question message box with the given options.
@@ -238,6 +242,7 @@ class MessageBox(QtWidgets.QDialog):
             headerIcon=headerIcon,
             headerColor=headerColor,
             enableDontShowCheckBox=enableDontShowCheckBox,
+            settingsKey=settingsKey,
         )
 
         return clickedButton
@@ -412,7 +417,7 @@ class MessageBox(QtWidgets.QDialog):
             bodyLayout.addStretch(10)
 
         if enableDontShowCheckBox:
-            msg = "Don't show this message again"
+            msg = tr("dialog.dontShow", "Don't show this message again")
             self._dontShowCheckbox = QtWidgets.QCheckBox(msg, self._body)
 
             bodyLayout.addStretch(10)
@@ -444,7 +449,19 @@ class MessageBox(QtWidgets.QDialog):
 
     def addButton(self, *args):
         """Create a push button with the given text and role"""
-        self.buttonBox().addButton(*args)
+        button = self.buttonBox().addButton(*args)
+        if isinstance(args[0], QtWidgets.QDialogButtonBox.StandardButton):
+            labels = {
+                QtWidgets.QDialogButtonBox.Ok: tr("common.ok", "OK"),
+                QtWidgets.QDialogButtonBox.Yes: tr("common.yes", "Yes"),
+                QtWidgets.QDialogButtonBox.No: tr("common.no", "No"),
+                QtWidgets.QDialogButtonBox.Cancel: tr("common.cancel", "Cancel"),
+                QtWidgets.QDialogButtonBox.Ignore: tr("common.ignore", "Ignore"),
+            }
+            label = labels.get(args[0])
+            if label and studiolibrary.i18n.language() != "en":
+                button.setText(label)
+        return button
 
     def eventFilter(self, object, event):
         """
@@ -606,9 +623,12 @@ class MessageBox(QtWidgets.QDialog):
         """
         for button in buttons:
             if isinstance(button, list) or isinstance(button, tuple):
-                self.buttonBox().addButton(button[0], button[1])
+                widget = self.addButton(button[0], button[1])
+                # Optional command name preserves MessageBox.input's return value.
+                if len(button) == 3:
+                    widget.setProperty("sourceText", button[2])
             else:
-                self.buttonBox().addButton(button)
+                self.addButton(button)
 
     def setHeaderColor(self, color):
         """
@@ -658,7 +678,8 @@ class MessageBox(QtWidgets.QDialog):
         return self._clickedButton
 
     def clickedText(self):
-        return self._clickedButton.text()
+        if self._clickedButton is not None:
+            return self._clickedButton.property("sourceText") or self._clickedButton.text()
 
     def clickedStandardButton(self):
         """
